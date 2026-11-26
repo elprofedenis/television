@@ -515,15 +515,9 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
     <details class="obs help">
       <summary>Configurar en OBS</summary>
       <ol>
-        <li><b>Fuente</b>: Agregar → Navegador → <span id="srcHow"></span> Tamaño <b>1920 × 1080</b>. Destildá “Apagar la fuente cuando no esté visible”.</li>
-        <li><b>Panel</b>: Paneles → Paneles de navegador personalizados, nombre “Zócalos” y esta URL:<br><code id="dockUrl"></code><br><button class="btn" id="copyDock">Copiar URL del panel</button></li>
-        <li>Manejá el zócalo desde ese panel acoplado. Arriba a la derecha vas a ver “OBS conectado” cuando la fuente responde.</li>
+        <li><b>Fuente</b>: Agregar → Navegador → dejá <i>Archivo local</i> destildado y en URL pegá:<br><code id="srcCode">https://elprofedenis.github.io/television/charlajulian/zocalo.html</code><br><button class="btn" id="copySrc">Copiar URL de la fuente</button><br>Tamaño <b>1920 × 1080</b>. Destildá “Apagar la fuente cuando no esté visible”.</li>
+        <li>Manejá los zócalos y placas de inicio y fin desde acá, en Chrome y en cualquier dispositivo.</li>
       </ol>
-      <p>Zócalo fijo sin panel: copiá una URL con el contenido actual y usala como fuente.</p>
-      <button class="btn" id="copyFixed">Copiar URL de zócalo fijo</button>
-      <p style="margin-top:16px">Las placas de inicio y de cierre salen por la misma fuente (zocalo.html): no hace falta otra fuente ni otra escena. Se editan desde las solapas <b>Inicio</b> y <b>Fin</b>; al enviar una, sale de pantalla lo que estuviera al aire.</p>
-      <button class="btn" id="copyInicio">Copiar URL escena de inicio</button>
-      <button class="btn" id="copyFin">Copiar URL escena de cierre</button>
     </details>
     </div><!-- /paneZ -->
 
@@ -1095,32 +1089,13 @@ addEventListener('keydown', e => {
   setSeg($('bgSeg'), 'dark'); setSeg($('scaleSeg'), 'fit');
 
   /* ================= OBS: URLs ================= */
-  const selfUrl = location.href.split('?')[0].split('#')[0];
-  // Fuente única de OBS: zocalo.html (en la misma carpeta que este panel) muestra zócalo, inicio o fin.
-  const srcBase = selfUrl.replace(/[^/]*$/, '') + 'zocalo.html';
+  // Fuente única de OBS: zocalo.html muestra zócalo, inicio o fin.
+  const srcBase = 'https://elprofedenis.github.io/television/charlajulian/zocalo.html';
   // Si la URL de Apps Script no es la de por defecto, viaja en ?api= para que OBS la conozca.
   const obsUrl = () => (apiUrl && apiUrl !== DEFAULT_API_URL) ? srcBase + '?api=' + encodeURIComponent(apiUrl) : srcBase;
-  $('dockUrl').textContent = selfUrl;
   const copy = txt => navigator.clipboard.writeText(txt).then(() => toast('URL copiada'), () => prompt('Copiá esta URL:', txt));
-  $('copyDock').onclick = () => copy(selfUrl);
-  $('copyInicio').onclick = () => copy(obsUrl());   // misma fuente: zocalo.html
-  $('copyFin').onclick = () => copy(obsUrl());
+  $('copySrc').onclick = () => copy(obsUrl());
   $('copySrc2').onclick = () => copy(obsUrl());
-  if (location.protocol === 'file:') {
-    $('srcHow').innerHTML = 'dejá <i>Archivo local</i> destildado y en URL pegá: <code>' + srcBase + '</code>';
-  } else {
-    $('srcHow').innerHTML = 'dejá <i>Archivo local</i> destildado y en URL pegá:<br><code></code><br><button class="btn" id="copySrc">Copiar URL de la fuente</button><br>';
-    $('srcHow').querySelector('code').id = 'srcCode';
-    $('copySrc').onclick = () => copy(obsUrl());
-  }
-  $('copyFixed').onclick = () => {
-    const q = new URLSearchParams();
-    Object.keys(DEF).forEach(k => {
-      const v = S[k];
-      q.set(k, typeof v === 'boolean' ? (k === 'visible' ? '1' : (v ? '1' : '0')) : k === 'ticker' ? String(v).split('\n').join('|') : v);
-    });
-    copy(srcBase + '?' + q.toString());
-  };
 
   /* ================= SINCRONIZACIÓN CON OBS ================= */
   const sources = new Map();
@@ -1428,7 +1403,7 @@ addEventListener('keydown', e => {
   const selfUrl = location.href.split('?')[0].split('#')[0];
   const copy = txt => navigator.clipboard.writeText(txt).then(() => toast('URL copiada'), () => prompt('Copiá esta URL:', txt));
   // Fuente única de OBS: zocalo.html (la misma para zócalo, inicio y fin)
-  const sceneUrl = () => selfUrl.replace(/[^/]*$/, '') + 'zocalo.html' + ((apiUrl && apiUrl !== DEFAULT_API_URL) ? '?api=' + encodeURIComponent(apiUrl) : '');
+  const sceneUrl = () => 'https://elprofedenis.github.io/television/charlajulian/zocalo.html' + ((apiUrl && apiUrl !== DEFAULT_API_URL) ? '?api=' + encodeURIComponent(apiUrl) : '');
   $('copyScene').onclick = () => copy(sceneUrl(tab));
 
   /* ---------- red (Apps Script, canal "escenas") ---------- */
