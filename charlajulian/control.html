@@ -6,10 +6,11 @@
    control.html              → panel de control
    control.html?vista=zocalo → fuente de OBS: zócalo
    control.html?vista=inicio → fuente de OBS: escena de inicio
-   control.html?vista=fin    → fuente de OBS: escena de cierre */
+   control.html?vista=fin    → fuente de OBS: escena de cierre
+   control.html?vista=creditos → fuente de OBS: créditos */
 window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dhuSOSFKWRh_JljVhOPNu68YUZF6GM6pWtVBP14-01t5yG5qWr91yeJxA/exec';  // URL del Web App de Apps Script (única, la usan panel y fuentes)
 (function () {
-  var m = /[?&]vista=(zocalo|inicio|fin)(&|#|$)/.exec(location.search);
+  var m = /[?&]vista=(zocalo|inicio|fin|creditos)(&|#|$)/.exec(location.search);
   if (m) { window.__VISTA = m[1]; document.documentElement.style.visibility = 'hidden'; }
 })();
 </script>
@@ -201,6 +202,10 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
   .seg button:hover{color:var(--fg)}
   .seg button.on{color:var(--bg)}
   .seg.sm button{height:28px;font-size:12px}
+  .seg.themes{gap:2px}
+  .seg.themes::before{display:none}
+  .seg.themes button{justify-content:flex-start;padding:0 12px;white-space:nowrap}
+  .seg.themes button.on{background:var(--fg);color:var(--bg)}
   .swc{width:12px;height:12px;box-shadow:0 0 0 1px rgba(255,255,255,.25);flex:none}
   .seg button.on .swc{box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 
@@ -295,6 +300,10 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
   .key-in.is-dirty{border-color:var(--warn);box-shadow:0 5px 0 #000,0 0 0 1px rgba(245,165,36,.5),0 0 18px rgba(245,165,36,.25),inset 0 1px 0 rgba(255,255,255,.05)}
   .key-in.is-dirty .k-st{color:var(--warn)}
   .seg.big button{height:42px;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .seg.big.four button{font-size:11.5px;letter-spacing:.02em;padding:0 2px}
+  .sc .field textarea.cred{min-height:300px;font-family:var(--mono);font-size:13px;line-height:1.55;font-weight:500;text-transform:none;letter-spacing:0}
+  .hint{font-family:var(--mono);font-size:11px;line-height:1.55;color:var(--dim);margin-top:8px}
+  .hint b{color:var(--fg2);font-weight:600}
   /* ================= HISTORIAL DE ZÓCALOS ================= */
   .hist{width:min(100%, calc((100vh - 210px) * 16 / 9));min-width:min(100%,480px);margin:0 auto;flex:none;border:1px solid var(--line);background:var(--bg)}
   .hist-h{display:flex;align-items:center;gap:10px;padding:3px 4px 3px 14px;border-bottom:1px solid var(--line)}
@@ -323,9 +332,10 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
   .hi.live .hi-r{padding-top:14px}
   body:not([data-mode="zocalos"]) #paneZ,body:not([data-mode="zocalos"]) .only-z,body:not([data-mode="zocalos"]) .guides{display:none!important}
   body[data-mode="zocalos"] #paneE,body[data-mode="zocalos"] .only-s{display:none!important}
+  body:not([data-mode="zocalos"]):not([data-mode="creditos"]) .bg-grp{display:none!important}
   body[data-mode="inicio"] #sc-fin,body[data-mode="fin"] #sc-inicio{display:none}
   .frame iframe{visibility:hidden}
-  body[data-mode="zocalos"] #pv,body[data-mode="inicio"] #pvInicio,body[data-mode="fin"] #pvFin{visibility:visible}
+  body[data-mode="zocalos"] #pv,body[data-mode="inicio"] #pvInicio,body[data-mode="fin"] #pvFin,body[data-mode="creditos"] #pvCreditos{visibility:visible}
   .scname{display:flex;align-items:baseline;gap:10px}
   .scname b{font-size:13px;font-weight:700}
   .scname span{font-family:var(--mono);font-size:11.5px;color:var(--dim)}
@@ -354,6 +364,15 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
   .sbar .btn{padding:0 10px}
   .sbar .sw{font-size:12.5px;gap:8px}
   .sbar .btn.solid{margin-left:auto}
+  /* ---- Créditos: colores y looks ---- */
+  .sc .colrow{display:grid;grid-template-columns:1fr 52px;gap:8px;align-items:end}
+  .sc .colrow .field input[type=color]{height:42px;padding:3px;cursor:pointer;background:var(--s1)}
+  .sc .colrow .field input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+  .sc .colrow .field input[type=color]::-webkit-color-swatch{border:0}
+  .sc .colrow .field input[type=color]::-moz-color-swatch{border:0}
+  .sc .looks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .sc .looks .btn{justify-content:center;padding:0 6px}
+  .sc .row-sw{margin-top:14px;margin-bottom:0}
   @media (max-width:1100px){ .dock{position:static} }
 
   @media (max-width:1500px){ .brand span{display:none} .right-meta{gap:12px} }
@@ -413,8 +432,8 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
 
     <!-- MODO: ZÓCALOS / INICIO / FIN -->
     <section class="blk modebar">
-      <div class="seg big" id="modeSeg" style="--n:3" role="tablist" aria-label="Qué querés controlar">
-        <button data-v="zocalos">Zócalos</button><button data-v="inicio">Inicio</button><button data-v="fin">Fin</button>
+      <div class="seg big four" id="modeSeg" style="--n:4" role="tablist" aria-label="Qué querés controlar">
+        <button data-v="zocalos">Zócalos</button><button data-v="inicio">Inicio</button><button data-v="fin">Fin</button><button data-v="creditos">Créditos</button>
       </div>
     </section>
     </div>
@@ -459,11 +478,15 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
     <details class="blk estilo">
       <summary><h2>Estilo</h2></summary>
       <span class="lbl">Color principal</span>
-      <div class="seg" data-k="tema" style="--n:4">
+      <div class="seg themes" data-k="tema" style="--n:2">
         <button data-v="rosa"><span class="swc" style="background:#FFACC0"></span>Rosa</button>
+        <button data-v="rosa-claro"><span class="swc" style="background:#FFD3DF"></span>Rosa claro</button>
+        <button data-v="rosa-intenso"><span class="swc" style="background:#FF8FB0"></span>Rosa intenso</button>
         <button data-v="gris"><span class="swc" style="background:#E4E1DC"></span>Gris</button>
+        <button data-v="gris-claro"><span class="swc" style="background:#F1EFEB"></span>Gris claro</button>
+        <button data-v="gris-medio"><span class="swc" style="background:#C9C5BE"></span>Gris medio</button>
         <button data-v="blanco"><span class="swc" style="background:#FFFFFF"></span>Blanco</button>
-        <button data-v="coral"><span class="swc" style="background:#FD6550"></span>Coral</button>
+        <button data-v="blanco-gris"><span class="swc" style="background:#F1EFEB"></span>Blanco y gris</button>
       </div>
       <span class="lbl">Tipo de zócalo</span>
       <div class="seg" data-k="modo" style="--n:2">
@@ -480,22 +503,6 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
       <div class="save-row" style="margin-top:16px">
         <input type="text" id="presetName" placeholder="Nombre, ej. Invitado 2" maxlength="28" aria-label="Nombre del rápido">
         <button class="btn" id="btnSave">Guardar actual</button>
-      </div>
-    </details>
-
-    <!-- QR -->
-    <details class="blk estilo" style="display:none">
-      <summary><h2>QR</h2></summary>
-      <div class="row-sw"><label class="sw"><input type="checkbox" id="qrOn"><span class="tr"></span>Mostrar QR</label></div>
-      <div class="grid2" style="margin-top:-14px">
-        <div class="field" data-max="22"><div class="fh"><label for="qrL1">Línea chica</label><span class="count"></span></div>
-          <div class="box"><input type="text" id="qrL1" autocomplete="off"><button class="clr" aria-label="Limpiar línea chica" tabindex="-1">×</button></div></div>
-        <div class="field" data-max="12"><div class="fh"><label for="qrL2">Línea grande</label><span class="count"></span></div>
-          <div class="box"><input type="text" id="qrL2" autocomplete="off"><button class="clr" aria-label="Limpiar línea grande" tabindex="-1">×</button></div></div>
-        <div class="field" data-max="5"><div class="fh"><label for="qrPie">Pie grande</label><span class="count"></span></div>
-          <div class="box"><input type="text" id="qrPie" autocomplete="off"><button class="clr" aria-label="Limpiar pie grande" tabindex="-1">×</button></div></div>
-        <div class="field" data-max="24"><div class="fh"><label for="qrPieSub">Pie chico</label><span class="count"></span></div>
-          <div class="box"><textarea id="qrPieSub" class="short" title="Enter hace salto de línea"></textarea><button class="clr" aria-label="Limpiar pie chico" tabindex="-1">×</button></div></div>
       </div>
     </details>
 
@@ -527,7 +534,7 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
   <div id="sc-inicio">
         <section class="blk">
           <div class="blk-h"><h2>Textos</h2><small>Enter en el titular = salto de línea</small></div>
-          <div class="field"><label>Color</label><select data-e="inicio.tema"><option value="rosa">Rosa</option><option value="gris">Gris</option><option value="blanco">Blanco</option><option value="coral">Coral</option></select></div>
+          <div class="field"><label>Color</label><select data-e="inicio.tema"><option value="rosa">Rosa</option><option value="rosa-claro">Rosa claro</option><option value="rosa-intenso">Rosa intenso</option><option value="gris">Gris</option><option value="gris-claro">Gris claro</option><option value="gris-medio">Gris medio</option><option value="blanco">Blanco</option><option value="blanco-gris">Blanco y gris</option></select></div>
           <div class="field"><label>Volanta</label><input data-e="inicio.volanta"></div>
           <div class="field"><label>Titular</label><textarea class="tit" rows="2" data-e="inicio.titulo" data-lines></textarea></div>
           <div class="field"><label>Bajada</label><input data-e="inicio.subtitulo"></div>
@@ -570,7 +577,7 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
       <div id="sc-fin">
         <section class="blk">
           <div class="blk-h"><h2>Textos</h2><small>Enter en el titular = salto de línea</small></div>
-          <div class="field"><label>Color</label><select data-e="fin.tema"><option value="rosa">Rosa</option><option value="gris">Gris</option><option value="blanco">Blanco</option><option value="coral">Coral</option></select></div>
+          <div class="field"><label>Color</label><select data-e="fin.tema"><option value="rosa">Rosa</option><option value="rosa-claro">Rosa claro</option><option value="rosa-intenso">Rosa intenso</option><option value="gris">Gris</option><option value="gris-claro">Gris claro</option><option value="gris-medio">Gris medio</option><option value="blanco">Blanco</option><option value="blanco-gris">Blanco y gris</option></select></div>
           <div class="field"><label>Volanta</label><input data-e="fin.volanta"></div>
           <div class="field"><label>Titular</label><textarea class="tit" rows="2" data-e="fin.titulo" data-lines></textarea></div>
           <div class="field"><label>Bajada</label><input data-e="fin.subtitulo"></div>
@@ -582,9 +589,10 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
         </section>
         <section class="blk">
           <div class="blk-h"><h2>Redes</h2><small>Vacío = no se muestra</small></div>
-          <div class="g21"><div class="field"><label>Instagram</label><input data-e="fin.ig"></div><div class="field"><label>Etiqueta</label><input data-e="fin.igLabel"></div></div>
+          <div class="g21"><div class="field"><label>Instagram 1</label><input data-e="fin.ig"></div><div class="field"><label>Etiqueta</label><input data-e="fin.igLabel"></div></div>
+          <div class="g21"><div class="field"><label>Instagram 2</label><input data-e="fin.ig2"></div><div class="field"><label>Etiqueta</label><input data-e="fin.ig2Label"></div></div>
+          <div class="g21"><div class="field"><label>Instagram 3</label><input data-e="fin.ig3"></div><div class="field"><label>Etiqueta</label><input data-e="fin.ig3Label"></div></div>
           <div class="g21"><div class="field"><label>Web</label><input data-e="fin.web"></div><div class="field"><label>Etiqueta</label><input data-e="fin.webLabel"></div></div>
-          <div class="g21"><div class="field"><label>Llamado a la acción</label><input data-e="fin.cta"></div><div class="field"><label>Etiqueta</label><input data-e="fin.ctaLabel"></div></div>
         </section>
         <section class="blk">
           <div class="blk-h"><h2>Ticker y fondo</h2></div>
@@ -594,8 +602,71 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
         </section>
       </div>
 
+      <!-- ============ CRÉDITOS ============ -->
+      <div id="sc-creditos">
+        <section class="blk">
+          <div class="blk-h"><h2>Créditos</h2><small>Pegá o escribí el texto acá</small></div>
+          <div class="field"><label>Texto de los créditos</label><textarea class="cred" spellcheck="false" data-e="creditos.texto"></textarea>
+            <div class="hint">Una línea por crédito: <b>Rol: Nombre</b>. Varios nombres en un mismo rol: separalos con coma. Línea en blanco = nueva sección. Una línea sin “:” sale como título grande.</div></div>
+        </section>
+        <section class="blk">
+          <div class="blk-h"><h2>Estilo</h2><small>Fondo y colores</small></div>
+          <span class="lbl" style="margin-top:0">Looks rápidos (después se puede ajustar todo)</span>
+          <div class="looks" id="credLooks">
+            <button class="btn" data-look="transparente">Transparente</button><button class="btn" data-look="rosa">Rosa</button><button class="btn" data-look="gris">Gris</button><button class="btn" data-look="blanco">Blanco</button>
+          </div>
+          <div class="colrow">
+            <div class="field"><label>Fondo</label><select data-e="creditos.bg"><option value="none">Transparente (se ve el video)</option><option value="rosa">Rosa</option><option value="rosa-claro">Rosa claro</option><option value="rosa-intenso">Rosa intenso</option><option value="gris">Gris</option><option value="gris-claro">Gris claro</option><option value="gris-medio">Gris medio</option><option value="blanco">Blanco</option><option value="blanco-gris">Blanco y gris</option><option value="custom">Personalizado →</option></select></div>
+            <div class="field"><label>&nbsp;</label><input type="color" data-e="creditos.bgCustom" data-sel="creditos.bg" title="Elegir un color propio" aria-label="Color personalizado: Fondo"></div>
+          </div>
+          <div class="colrow">
+            <div class="field"><label>Color de los roles</label><select data-e="creditos.tema"><option value="auto">Automático (según el fondo)</option><option value="rosa">Rosa</option><option value="rosa-claro">Rosa claro</option><option value="rosa-intenso">Rosa intenso</option><option value="gris">Gris</option><option value="gris-claro">Gris claro</option><option value="gris-medio">Gris medio</option><option value="blanco">Blanco</option><option value="blanco-gris">Blanco y gris</option><option value="custom">Personalizado →</option></select></div>
+            <div class="field"><label>&nbsp;</label><input type="color" data-e="creditos.roleCustom" data-sel="creditos.tema" title="Elegir un color propio" aria-label="Color personalizado: Color de los roles"></div>
+          </div>
+          <div class="colrow">
+            <div class="field"><label>Color de los nombres</label><select data-e="creditos.nameColor"><option value="auto">Automático (según el fondo)</option><option value="blanco">Blanco</option><option value="negro">Negro</option><option value="rosa">Rosa</option><option value="rosa-claro">Rosa claro</option><option value="rosa-intenso">Rosa intenso</option><option value="gris">Gris</option><option value="gris-claro">Gris claro</option><option value="gris-medio">Gris medio</option><option value="blanco-gris">Blanco y gris</option><option value="custom">Personalizado →</option></select></div>
+            <div class="field"><label>&nbsp;</label><input type="color" data-e="creditos.nameCustom" data-sel="creditos.nameColor" title="Elegir un color propio" aria-label="Color personalizado: Color de los nombres"></div>
+          </div>
+          <div class="row-sw">
+            <label class="sw"><input type="checkbox" data-e="creditos.sombra" data-bool><span class="tr"></span>Sombra</label>
+            <label class="sw"><input type="checkbox" data-e="creditos.mayus" data-bool><span class="tr"></span>Mayúsculas</label>
+            <label class="sw"><input type="checkbox" data-e="creditos.grilla" data-bool><span class="tr"></span>Grilla (con fondo)</label>
+          </div>
+          <span class="lbl" style="margin-top:14px">Tamaño del texto <span id="tamCred"></span></span>
+          <input type="range" min="0.3" max="2.5" step="0.05" data-e="creditos.tam" data-num aria-label="Tamaño del texto de los créditos">
+          <span class="lbl" style="margin-top:14px">Tamaño del rol (Producción, Sonido…) <span id="rolCred"></span></span>
+          <input type="range" min="0.5" max="4" step="0.05" data-e="creditos.rolTam" data-num aria-label="Tamaño del texto de los roles">
+          <span class="lbl" style="margin-top:14px">Separación entre créditos <span id="sepCred"></span></span>
+          <input type="range" min="0.5" max="2" step="0.05" data-e="creditos.sep" data-num aria-label="Separación entre créditos">
+          <span class="lbl" style="margin-top:14px">Oscurecer el video (solo con fondo transparente) <span id="veilCred"></span></span>
+          <input type="range" min="0" max="0.8" step="0.05" data-e="creditos.veil" data-num aria-label="Oscurecer el fondo">
+        </section>
+        <section class="blk">
+          <div class="blk-h"><h2>Pixelado</h2><small>Los bloques del resto del streaming</small></div>
+          <label class="sw"><input type="checkbox" data-e="creditos.px" data-bool><span class="tr"></span>Mostrar pixelado</label>
+          <div class="colrow">
+            <div class="field"><label>Color del pixelado</label><select data-e="creditos.pxColor"><option value="rosa">Rosa</option><option value="rosa-claro">Rosa claro</option><option value="rosa-intenso">Rosa intenso</option><option value="gris">Gris</option><option value="gris-claro">Gris claro</option><option value="gris-medio">Gris medio</option><option value="blanco">Blanco</option><option value="blanco-gris">Blanco y gris</option><option value="custom">Personalizado →</option></select></div>
+            <div class="field"><label>&nbsp;</label><input type="color" data-e="creditos.pxCustom" data-sel="creditos.pxColor" title="Elegir un color propio" aria-label="Color personalizado: Color del pixelado"></div>
+          </div>
+          <div class="field"><label>Esquina</label><select data-e="creditos.pxPos"><option value="arriba-der">Arriba a la derecha</option><option value="arriba-izq">Arriba a la izquierda</option><option value="abajo-der">Abajo a la derecha</option><option value="abajo-izq">Abajo a la izquierda</option></select></div>
+          <span class="lbl" style="margin-top:14px">Tamaño del pixelado <span id="pxTamCred"></span></span>
+          <input type="range" min="0.5" max="1.5" step="0.05" data-e="creditos.pxTam" data-num aria-label="Tamaño del pixelado">
+        </section>
+        <section class="blk">
+          <div class="blk-h"><h2>Movimiento</h2></div>
+          <div class="field"><label>Dirección</label><select data-e="creditos.dir"><option value="rl">← De derecha a izquierda</option><option value="lr">→ De izquierda a derecha</option><option value="up">↑ De abajo hacia arriba</option></select></div>
+          <label class="sw" style="margin-top:12px"><input type="checkbox" data-e="creditos.linea" data-bool><span class="tr"></span>Todo en una sola línea (como en TV)</label>
+          <div class="field"><label>Altura en pantalla (solo en horizontal)</label><select data-e="creditos.pos"><option value="arriba">Arriba</option><option value="centro">Centro</option><option value="abajo">Abajo</option></select></div>
+          <span class="lbl" style="margin-top:14px">Ajuste fino de altura <span id="posCred"></span></span>
+          <input type="range" min="-1000" max="1000" step="5" data-e="creditos.posAjuste" data-num aria-label="Ajuste fino de altura de los créditos">
+          <span class="lbl" style="margin-top:14px">Velocidad <span id="velCred"></span></span>
+          <input type="range" min="20" max="400" step="5" data-e="creditos.vel" data-num aria-label="Velocidad de los créditos">
+          <label class="sw" style="margin-top:14px"><input type="checkbox" data-e="creditos.loop" data-bool><span class="tr"></span>Repetir en bucle</label>
+        </section>
+      </div>
+
       <!-- ============ COMÚN ============ -->
-      <section class="blk">
+      <section class="blk" id="blkVel">
         <div class="blk-h"><h2>Ticker</h2></div>
         <span class="lbl" style="margin-top:14px">Velocidad del ticker <span id="velVE"></span></span>
         <input type="range" min="30" max="220" step="5" data-e="comun.vel" data-num>
@@ -610,7 +681,7 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
 
   <main class="stage">
     <div class="toolbar">
-      <div class="tgroup only-z"><span>Fondo</span>
+      <div class="tgroup bg-grp"><span>Fondo</span>
         <div class="seg sm" id="bgSeg" style="--n:3">
           <button data-v="dark" class="on">Oscuro</button><button data-v="light">Claro</button><button data-v="check">Transparente</button>
         </div>
@@ -633,6 +704,7 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
           <iframe id="pv" src="?vista=zocalo&preview=1&bg=dark&v=5" title="Vista previa del zócalo"></iframe>
           <iframe id="pvInicio" src="?vista=inicio&preview=1&v=7" title="Vista previa: inicio"></iframe>
           <iframe id="pvFin" src="?vista=fin&preview=1&v=7" title="Vista previa: cierre"></iframe>
+          <iframe id="pvCreditos" src="?vista=creditos&preview=1&bg=dark&v=1" title="Vista previa: créditos"></iframe>
           <div class="guides" aria-hidden="true">
             <i class="g-third" style="left:33.333%"></i><i class="g-third" style="left:66.666%"></i>
             <div class="g g-action"><span>Action safe 93%</span></div>
@@ -679,6 +751,41 @@ window.LAMETRO_API_URL = 'https://script.google.com/macros/s/AKfycbxCJAud-TDV4dh
 <div class="toast" id="toast" role="status"></div>
 
 <script type="text/x-panel">
+(() => {
+  // Limpieza de lo viejo que pueda estar guardado en la nube o en el navegador:
+  // quita QR / inscripciones / matrícula / descuentos, corrige @lametro y el nombre de la escuela.
+  const VIEJO = /inscrip|2027|matr[ií]cula|descuento|\bqr\b|escane[aá]/i;
+  const arreglar = s => String(s).replace(/@lametro(?![\w.])/gi, '@lametrocordoba').replace(/@somoscineml/gi, '@somoscinelm').replace(/dise[ñn]o y audiovisual/gi, 'Escuela de Diseño y Comunicación Audiovisual');
+  function limpiar(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    for (const k of Object.keys(o)) {
+      if (/^qr/i.test(k) || k === 'cta' || k === 'ctaLabel') { delete o[k]; continue; }
+      const v = o[k];
+      if (v && typeof v === 'object') { limpiar(v); continue; }
+      if (typeof v !== 'string') continue;
+      let t = arreglar(v);
+      if (k === 'ticker') {
+        const sep = v.includes('\n') ? '\n' : (v.includes('|') ? '|' : '\n');
+        t = t.split(/\n|\|/).filter(l => !VIEJO.test(l)).join(sep);
+      }
+      o[k] = t;
+    }
+    return o;
+  }
+  window.LIMPIAR = limpiar;
+  // Carreras: se agregan una sola vez al ticker de lo que ya estaba guardado (después se pueden borrar).
+  window.CAR_TXT = "Carreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA";
+  window.MIGRA_CAR = (o, sep) => {
+    if (o && typeof o === 'object' && !o.car) {
+      const t = String(o.ticker || ''), s = t.includes('\n') ? '\n' : (t.includes('|') ? '|' : sep);
+      if (!/cine y tv/i.test(t)) o.ticker = t ? t + s + window.CAR_TXT : window.CAR_TXT;
+      o.car = 1;
+    }
+    return o;
+  };
+})();
+</script>
+<script type="text/x-panel">
 /* Estado de red por canal (z = zócalos, e = escenas). El indicador de arriba muestra el del modo activo. */
 const NET = {
   z: { st: 'local' }, e: { st: 'local' },
@@ -711,7 +818,7 @@ const AIR = {
     document.getElementById('lampTime').textContent = k ? `${p(Math.floor(s / 60))}:${p(s % 60)} al aire` : '--:--';
   },
   render() {
-    const $ = id => document.getElementById(id), N = { zocalos: 'Zócalo', inicio: 'Inicio', fin: 'Fin' };
+    const $ = id => document.getElementById(id), N = { zocalos: 'Zócalo', inicio: 'Inicio', fin: 'Fin', creditos: 'Créditos' };
     const L = Object.keys(this.h).filter(k => this.h[k].live()), h = this.cur();
     document.body.classList.toggle('live', L.length > 0);
     $('lampState').textContent = L.length ? 'En pantalla: ' + L.map(k => N[k]).join(' + ') : 'En espera';
@@ -737,7 +844,7 @@ addEventListener('keydown', e => {
 });
 /* Selector ZÓCALOS / INICIO / FIN */
 (() => {
-  const MKEY = 'lametro-panel-modo', MODES = ['zocalos', 'inicio', 'fin'], seg = document.getElementById('modeSeg');
+  const MKEY = 'lametro-panel-modo', MODES = ['zocalos', 'inicio', 'fin', 'creditos'], seg = document.getElementById('modeSeg');
   function setMode(m) {
     if (!MODES.includes(m)) m = 'zocalos';
     document.body.dataset.mode = m;
@@ -767,9 +874,8 @@ addEventListener('keydown', e => {
     visible: false, tema: 'rosa', modo: 'titular',
     kicker: 'En vivo desde el Cabildo', titular: 'Desfile Somos Indu 2026',
     nombre: 'Nombre Apellido', handle: '@usuario', rol: 'Rol · Marca',
-    qrOn: false, qrL1: 'Escaneá el QR', qrL2: 'Somos Indu', qrPie: '10/12', qrPieSub: 'Cabildo\nHistórico',
     tickerOn: true, tickerLabel: 'Somos Indu 2026',
-    ticker: 'Desfile: Somos Indu 2026\nCuándo: Jueves 10/12 · 20 h\nDónde: Cabildo Histórico, ciudad de Córdoba',
+    ticker: 'Desfile: Somos Indu 2026\nCuándo: Jueves 10/12 · 20 h\nDónde: Cabildo Histórico, ciudad de Córdoba\nInstagram: @lametrocordoba · @somosindu · @somoscinelm\nCarreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA',
     tickerVel: 90, relojOn: true, escala: 1, zoom: 1
   };
   const $ = id => document.getElementById(id);
@@ -784,8 +890,8 @@ addEventListener('keydown', e => {
   // Volanta y titular siempre en mayúsculas (se convierten al escribir, y también lo guardado/recibido).
   const UPPER = ['kicker', 'titular'];
   const upAll = o => { UPPER.forEach(k => { if (typeof o[k] === 'string') o[k] = o[k].toUpperCase(); }); return o; };
-  upAll(P); upAll(S);
-  const LEGT = { rojo: 'rosa', negro: 'gris' };
+  upAll(P); upAll(S); window.LIMPIAR(P); window.LIMPIAR(S); window.MIGRA_CAR(P, '\n'); window.MIGRA_CAR(S, '\n');
+  const LEGT = { rojo: 'rosa', negro: 'gris', coral: 'rosa' };
   [P, S].forEach(o => { o.tema = LEGT[o.tema] || o.tema; });
   let bc = null; try { bc = new BroadcastChannel('lametro-zocalos'); } catch {}
   const pv = $('pv');
@@ -804,9 +910,10 @@ addEventListener('keydown', e => {
   }
   function hide() { liveSince = null; P.visible = S.visible = false; pubLocal(); pushState('SALIR'); }
   pv.addEventListener('load', () => { postPreview(); applyBg(); });
+  $('pvCreditos').addEventListener('load', () => applyBg());
 
-  const TEXT = ['kicker', 'titular', 'nombre', 'handle', 'rol', 'qrL1', 'qrL2', 'qrPie', 'qrPieSub', 'tickerLabel', 'ticker'];
-  const BOOL = ['qrOn', 'tickerOn', 'relojOn'];
+  const TEXT = ['kicker', 'titular', 'nombre', 'handle', 'rol', 'tickerLabel', 'ticker'];
+  const BOOL = ['tickerOn', 'relojOn'];
   const NUM = ['tickerVel', 'escala'];
 
   function fill() {
@@ -840,7 +947,7 @@ addEventListener('keydown', e => {
   }
 
   /* ================= CAMPOS: contador, ancho seguro, limpiar ================= */
-  // Ancho útil del titular en el zócalo (px a 1920): 1920 − 2×96 márgenes − 228 QR − 8 − 260 logo − 80 padding
+  // Ancho útil del titular en el zócalo (px a 1920): 1920 − 2×96 márgenes − 8 − 260 logo − 80 padding
   // Con el zócalo achicado, el ancho se compensa: entra más texto (1728 = ancho seguro total).
   const SAFE_BASE = 1152;
   let SAFE_W = SAFE_BASE;
@@ -949,7 +1056,7 @@ addEventListener('keydown', e => {
   function saveP(p) { localStorage.setItem(PKEY, JSON.stringify(p)); }
   const titleOf = it => it.label || (it.modo === 'persona' ? it.nombre : it.titular);
   const matches = (it, X = S) => PFIELDS.every(k => it[k] === undefined || it[k] === X[k]);
-  const SWC = { rosa: '#FFACC0', gris: '#E4E1DC', blanco: '#FFFFFF', coral: '#FD6550', rojo: '#FFACC0', negro: '#E4E1DC' };
+  const SWC = { 'rosa': '#FFACC0', 'rosa-claro': '#FFD3DF', 'rosa-intenso': '#FF8FB0', 'gris': '#E4E1DC', 'gris-claro': '#F1EFEB', 'gris-medio': '#C9C5BE', 'blanco': '#FFFFFF', 'blanco-gris': '#F1EFEB', coral: '#FFACC0', rojo: '#FFACC0', negro: '#E4E1DC' };
 
   function firePreset(it) {
     PFIELDS.forEach(k => { if (it[k] !== undefined) S[k] = it[k]; });
@@ -992,12 +1099,12 @@ addEventListener('keydown', e => {
   $('presetName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnSave').click(); } });
 
   /* ================= HISTORIAL DE ZÓCALOS ================= */
-  // Cada envío guarda una copia completa de lo que va al sheet (colores, tamaños, textos, QR, ticker...).
+  // Cada envío guarda una copia completa de lo que va al sheet (colores, tamaños, textos, ticker...).
   const HMAX = 60;
   function loadH() { try { const a = JSON.parse(localStorage.getItem(HKEY)); return Array.isArray(a) ? a : []; } catch { return []; } }
   function saveH() { try { localStorage.setItem(HKEY, JSON.stringify(H)); } catch {} }
   let H = loadH(), selH = null;
-  const TEMA = { rosa: 'Rosa', gris: 'Gris', blanco: 'Blanco', coral: 'Coral', rojo: 'Rosa', negro: 'Gris' };
+  const TEMA = { 'rosa': 'Rosa', 'rosa-claro': 'Rosa claro', 'rosa-intenso': 'Rosa intenso', 'gris': 'Gris', 'gris-claro': 'Gris claro', 'gris-medio': 'Gris medio', 'blanco': 'Blanco', 'blanco-gris': 'Blanco y gris', coral: 'Rosa', rojo: 'Rosa', negro: 'Gris' };
   const hTitle = it => (it.modo === 'persona' ? it.nombre : it.titular) || '(sin texto)';
   const hMain = it => it.modo === 'persona' ? [it.handle, it.rol].filter(Boolean).join(' · ') : it.kicker;
   const hTime = at => { const d = new Date(at); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -1071,6 +1178,7 @@ addEventListener('keydown', e => {
   function applyBg() {
     // Se avisa por mensaje (funciona también con file://, donde contentDocument está bloqueado). Nunca se recarga el iframe: eso generaba un bucle de parpadeo.
     try { pv.contentWindow && pv.contentWindow.postMessage({ bg }, '*'); } catch {}
+    try { const pc = $('pvCreditos'); pc && pc.contentWindow && pc.contentWindow.postMessage({ bg }, '*'); } catch {}
     try {
       const body = pv.contentDocument && pv.contentDocument.body;
       if (body) { body.classList.remove('bg-dark', 'bg-light', 'bg-check'); body.classList.add('bg-' + bg); }
@@ -1171,7 +1279,7 @@ addEventListener('keydown', e => {
       if (j.obs && j.obs.t) onBeat({ id: j.obs.id, shown: j.obs.shown, sal: j.obs.sal, t: Date.now() - (j.now - j.obs.t) });
       if (j.state && j.versionId > lastVersion && !inflight && !typing()) {
         lastVersion = j.versionId;
-        const R = Object.assign({}, DEF, j.state);
+        const R = window.MIGRA_CAR(window.LIMPIAR(Object.assign({}, DEF, j.state)), '\n');
         if (!same(R, P) || R.visible !== P.visible) {
           const was = dirty();   // si hay borrador sin enviar, no se pisa
           if (R.visible && !P.visible) liveSince = Date.now();
@@ -1271,24 +1379,34 @@ addEventListener('keydown', e => {
       timerModo: 'no', min: 5, target: null, hasta: '20:00',
       etiquetaTimer: 'Empezamos en', alTerminar: 'En instantes', estado: 'Preparando señal // en instantes',
       etiqueta: 'Somos Indu 2026',
-      ticker: 'Desfile Somos Indu 2026|Jueves 10/12 · 20 h|Cabildo Histórico, ciudad de Córdoba|La Metro · American Models Management',
+      ticker: 'Desfile Somos Indu 2026|Jueves 10/12 · 20 h|Cabildo Histórico, ciudad de Córdoba|@lametrocordoba|@somosindu|@somoscinelm|Carreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA',
       fondo: 'Somos Indu'
     },
     fin: {
       visible: false, tema: 'rosa',
       volanta: 'Transmisión finalizada', titulo: 'Gracias por|acompañarnos.', subtitulo: 'Nos vemos en la próxima.',
-      autor: 'La Metro', rol: 'Desfile Somos Indu 2026', cierre: 'Fin de la transmisión',
-      ig: '@lametro', igLabel: 'Instagram', web: 'lametro.edu.ar', webLabel: 'Web',
-      cta: 'Desfile Somos Indu 2026', ctaLabel: 'Gracias por ser parte',
+      autor: 'La Metro', rol: 'Escuela de Diseño y Comunicación Audiovisual', cierre: 'Fin de la transmisión',
+      ig: '@lametrocordoba', igLabel: 'Instagram', ig2: '@somosindu', ig2Label: 'Instagram', ig3: '@somoscinelm', ig3Label: 'Instagram',
+      web: 'lametro.edu.ar', webLabel: 'Web',
       etiqueta: 'Hasta la próxima',
-      ticker: 'Gracias por acompañarnos|Desfile Somos Indu 2026|@lametro|lametro.edu.ar',
+      ticker: 'Gracias por acompañarnos|Desfile Somos Indu 2026|@lametrocordoba|@somosindu|@somoscinelm|lametro.edu.ar|Carreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA',
       fondo: 'Gracias'
     },
-    comun: { qr: '0', qrL1: 'Escaneá el QR', qrL2: 'Somos Indu', qrPie: '10/12', vel: 90 },
+    creditos: {
+      visible: false, tema: 'rosa', texto: "Desfile Somos Indu 2026\n\nCoordinación general: Juan Manuel Fernández y Denis Molina\nProducción: Sofía Galeano\nZocalista: Sofía Fernández\nSwitcher: Magalí Nitz\nSonido: Azure\nAyudante de sonido: Ignacio Herrera\nCámara y luces: Martiniano Storni, Arantzazu Ortega, Guillermina Lascano\nAsistente de cámara: Fransisco Petrone\nArte y escenografía: Tadeo Gutierrez y Gala Pires\nEléctrico y controlador de OBS: Tomás Gera\n\nGracias por acompañarnos",
+      dir: 'rl', vel: 90, tam: 1, pos: 'centro', loop: '1', veil: 0,
+      bg: 'none', bgCustom: '#FFACC0', grilla: '1', roleCustom: '#FFACC0', nameColor: 'auto', nameCustom: '#FFFFFF', sombra: '1', mayus: '1', sep: 1,
+      px: '1', pxColor: 'rosa', pxCustom: '#FFACC0', pxPos: 'arriba-der', pxTam: 1, linea: '1', posAjuste: 0, rolTam: 1.5
+    },
+    comun: { vel: 90 },
     replay: {}
   };
   const clone = o => JSON.parse(JSON.stringify(o));
-  const mk = s => ({ inicio: Object.assign({}, DEF.inicio, s.inicio), fin: Object.assign({}, DEF.fin, s.fin), comun: Object.assign({}, DEF.comun, s.comun), replay: Object.assign({}, s.replay) });
+  const mk = s => {
+    const o = window.LIMPIAR({ inicio: Object.assign({}, DEF.inicio, s.inicio), fin: Object.assign({}, DEF.fin, s.fin), creditos: Object.assign({}, DEF.creditos, s.creditos), comun: Object.assign({}, DEF.comun, s.comun), replay: Object.assign({}, s.replay) });
+    window.MIGRA_CAR(o.inicio, '|'); window.MIGRA_CAR(o.fin, '|');
+    return o;
+  };
   const rd = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
   // P = lo enviado (OBS). S = borrador: lo que se edita y se ve en la vista previa.
   let P = mk(rd(SKEY));
@@ -1299,31 +1417,30 @@ addEventListener('keydown', e => {
 
   /* ---------- envío ---------- */
   let bc = null; try { bc = new BroadcastChannel('lametro-escenas'); } catch {}
-  const frames = { inicio: $('pvInicio'), fin: $('pvFin') };
+  const frames = { inicio: $('pvInicio'), fin: $('pvFin'), creditos: $('pvCreditos') };
   const same = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].every(k => k === 'visible' || k === 'at' || a[k] === b[k]);
   const dirty = m => !same(S[m], P[m]) || !same(S.comun, P.comun) || (S.replay[m] || 0) !== (P.replay[m] || 0);
-  const since = { inicio: P.inicio.visible ? Date.now() : null, fin: P.fin.visible ? Date.now() : null };
-  const postPreview = () => { const o = clone(S); o.inicio.visible = o.fin.visible = true; Object.values(frames).forEach(f => f.contentWindow && f.contentWindow.postMessage({ escenas: o }, '*')); };
+  const since = { inicio: P.inicio.visible ? Date.now() : null, fin: P.fin.visible ? Date.now() : null, creditos: P.creditos.visible ? Date.now() : null };
+  const postPreview = () => { const o = clone(S); o.inicio.visible = o.fin.visible = o.creditos.visible = true; Object.values(frames).forEach(f => f.contentWindow && f.contentWindow.postMessage({ escenas: o }, '*')); };
   // Editar: solo borrador + vista previa. No toca OBS ni la nube.
   function edit() { localStorage.setItem(DSKEY, JSON.stringify(S)); postPreview(); paint(); }
   function pubLocal() { localStorage.setItem(SKEY, JSON.stringify(P)); if (bc) bc.postMessage({ escenas: P }); edit(); setTimeout(postPreview, 150); }
-  // Enviar una escena: manda esa escena + lo común (QR, velocidad); la otra escena queda como estaba en OBS.
+  // Enviar una escena: manda esa escena + lo común (velocidad); la otra escena queda como estaba en OBS.
   function publish(m) {
     if (!P[m].visible) since[m] = Date.now();
     // No acumulables: la otra placa sale en el mismo envío (así no hay dos envíos que se pisen).
-    const o = m === 'inicio' ? 'fin' : 'inicio';
-    if (P[o].visible) { since[o] = null; P[o] = Object.assign({}, P[o], { visible: false }); }
+    ['inicio', 'fin', 'creditos'].forEach(o => { if (o !== m && P[o].visible) { since[o] = null; P[o] = Object.assign({}, P[o], { visible: false }); } });
     P[m] = Object.assign({}, S[m], { visible: true, at: Date.now() }); P.comun = clone(S.comun);   // at: el último enviado es el que se ve
     if (S.replay[m] !== undefined) P.replay = Object.assign({}, P.replay, { [m]: S.replay[m] });
     pubLocal(); pushState();
   }
   function hide(m) { since[m] = null; P[m] = Object.assign({}, P[m], { visible: false }); pubLocal(); pushState(); }
   Object.values(frames).forEach(f => f.addEventListener('load', postPreview));
-  const NM = { inicio: 'Inicio', fin: 'Fin' };
-  ['inicio', 'fin'].forEach(m => AIR.reg(m, { live: () => !!P[m].visible, dirty: () => dirty(m), since: () => since[m],
+  const NM = { inicio: 'Inicio', fin: 'Fin', creditos: 'Créditos' };
+  ['inicio', 'fin', 'creditos'].forEach(m => AIR.reg(m, { live: () => !!P[m].visible, dirty: () => dirty(m), since: () => since[m],
     send: () => { publish(m); toast(NM[m] + ' enviado'); }, hide: () => { hide(m); toast(NM[m] + ' oculto'); },
     // Si lo que se envía es la otra placa, publish() ya la apaga en el mismo envío; si es el zócalo, se oculta acá.
-    off: target => { if (target !== 'inicio' && target !== 'fin') hide(m); } }));
+    off: target => { if (!isScene(target)) hide(m); } }));
 
   /* ---------- formulario ---------- */
   const inputs = [...document.querySelectorAll('[data-e]')];
@@ -1350,8 +1467,26 @@ addEventListener('keydown', e => {
     });
   });
 
+  // Al elegir un color propio, el menú de al lado pasa solo a "Personalizado".
+  inputs.filter(el => el.dataset.sel).forEach(el => el.addEventListener('input', () => {
+    const p = el.dataset.sel;
+    if (getP(p) !== 'custom') { setP(p, 'custom'); const sel = inputs.find(x => x.dataset.e === p); if (sel) sel.value = 'custom'; }
+    edit();
+  }));
+  // Looks rápidos de los créditos: cargan una combinación de colores y después se puede ajustar todo.
+  const LOOKS = {
+    transparente: { bg: 'none', tema: 'rosa', nameColor: 'auto', sombra: '1', grilla: '0', px: '1', pxColor: 'rosa', pxPos: 'arriba-der' },
+    rosa:   { bg: 'rosa',   tema: 'auto', nameColor: 'auto', sombra: '0', grilla: '1', px: '1', pxColor: 'rosa-claro', pxPos: 'arriba-der' },
+    gris:   { bg: 'gris',   tema: 'auto', nameColor: 'auto', sombra: '0', grilla: '1', px: '1', pxColor: 'rosa', pxPos: 'arriba-der' },
+    blanco: { bg: 'blanco', tema: 'auto', nameColor: 'auto', sombra: '0', grilla: '1', px: '1', pxColor: 'rosa', pxPos: 'arriba-der' }
+  };
+  $('credLooks').addEventListener('click', e => {
+    const b = e.target.closest('[data-look]'); if (!b) return;
+    Object.assign(S.creditos, LOOKS[b.dataset.look]); fill(); edit(); toast('Look aplicado · falta Enviar');
+  });
+
   /* ---------- escena activa (la elige el selector de arriba) ---------- */
-  const isScene = m => m === 'inicio' || m === 'fin';
+  const isScene = m => m === 'inicio' || m === 'fin' || m === 'creditos';
   let tab = isScene(document.body.dataset.mode) ? document.body.dataset.mode : 'inicio';
   addEventListener('lametro-mode', e => { if (isScene(e.detail)) { tab = e.detail; paint(); } });
   function setSeg(seg, v) {
@@ -1375,10 +1510,12 @@ addEventListener('keydown', e => {
 
   const pad = n => String(n).padStart(2, '0');
   function paint() {
-    $('scName').textContent = tab === 'inicio' ? 'Inicio' : 'Cierre';
+    $('scName').textContent = { inicio: 'Inicio', fin: 'Cierre', creditos: 'Créditos' }[tab];
     $('scFile').textContent = $('scMeta').textContent = 'zocalo.html';
     $('sc-inicio').style.display = tab === 'inicio' ? '' : 'none';
     $('sc-fin').style.display = tab === 'fin' ? '' : 'none';
+    $('sc-creditos').style.display = tab === 'creditos' ? '' : 'none';
+    $('blkVel').style.display = tab === 'creditos' ? 'none' : '';
     const modo = S.inicio.timerModo || 'no';
     setSeg($('timerSeg'), modo);
     $('tmin').style.display = modo === 'min' ? '' : 'none';
@@ -1386,6 +1523,13 @@ addEventListener('keydown', e => {
     $('tno').style.display = modo === 'no' ? '' : 'none';
     $('btnStart').textContent = S.inicio.target ? 'Reiniciar cuenta' : 'Iniciar cuenta';
     $('velVE').textContent = S.comun.vel + ' px/s';
+    $('velCred').textContent = S.creditos.vel + ' px/s';
+    $('tamCred').textContent = Math.round(S.creditos.tam * 100) + '%';
+    $('veilCred').textContent = Math.round(S.creditos.veil * 100) + '%';
+    $('posCred').textContent = (S.creditos.posAjuste > 0 ? '+' : '') + (S.creditos.posAjuste || 0) + ' px';
+    $('rolCred').textContent = Math.round((S.creditos.rolTam == null ? 1.5 : S.creditos.rolTam) * 100) + '%';
+    $('sepCred').textContent = Math.round(S.creditos.sep * 100) + '%';
+    $('pxTamCred').textContent = Math.round(S.creditos.pxTam * 100) + '%';
     AIR.render();
   }
   function timerState() {
@@ -1451,7 +1595,7 @@ addEventListener('keydown', e => {
         lastVersion = j.versionId;
         const R = mk(j.state);
         if (JSON.stringify(R) !== JSON.stringify(P)) {
-          const was = dirty('inicio') || dirty('fin');   // si hay borrador sin enviar, no se pisa
+          const was = dirty('inicio') || dirty('fin') || dirty('creditos');   // si hay borrador sin enviar, no se pisa
           P = R; if (!was) S = clone(P);
           fill(); pubLocal(); if (!first) toast('Cambio recibido de otro panel');
         }
@@ -1521,11 +1665,9 @@ addEventListener('keydown', e => {
   /*
     Grilla del zócalo (px a 1920×1080):
     - Márgenes dentro de Title Safe 90%: 96 laterales, 60 inferior.
-    - Columna QR 228 + gutter 8 + cuerpo.
-    - Líneas compartidas: el bloque de imagen del QR (200) = volanta (40) + barra principal (160);
-      el pie del QR (60) = fila del ticker (60). Misma línea base inferior.
+    - Cuerpo a todo el ancho seguro (sin columna lateral).
   */
-  :root{ --pink:#FFACC0; --grey:#E4E1DC; --coral:#FD6550; --hot:#FF4F86; --ink:#09090B; --paper:#FAFAFA;
+  :root{ --pink:#FFACC0; --grey:#E4E1DC; --ink:#09090B; --paper:#FAFAFA;
          --ease-out:cubic-bezier(.16,1,.3,1); }
   html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
   body.preview{background:#1c1c1f}
@@ -1535,72 +1677,86 @@ addEventListener('keydown', e => {
 
   #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;
     font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
-    --row-k:40px; --row-m:160px; --row-t:60px; --col-qr:228px; --col-end:260px; --gut:8px}
+    --row-k:40px; --row-m:160px; --row-t:60px; --col-end:260px; --gut:8px}
 
   /* ---------- TEMAS ----------
-     Textos siempre en negro (--ink). Cambian los fondos: rosa (principal) y gris claro (secundario) del flyer. */
+     Textos siempre en negro (--ink). Cambian los fondos: rosas, grises y blancos del flyer. */
   #stage[data-tema="rosa"]{
     --main-bg:var(--pink); --main-fg:var(--ink); --line:rgba(9,9,11,.20);
-    --kick-bg:var(--grey); --kick-fg:var(--ink); --dot:var(--ink);
+    --kick-bg:var(--grey); --kick-fg:var(--ink);
     --tick-bg:var(--grey); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:var(--pink);
     --tl-bg:var(--pink); --tl-fg:var(--ink);
     --clock-bg:var(--pink); --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
-    --foot-bg:var(--pink); --foot-fg:var(--ink); --sq:var(--pink); --sq2:var(--grey);
+    --sq:var(--pink); --sq2:var(--grey); --pxz:rgba(255,255,255,.36); --pxz2:var(--grey);
+  }
+  #stage[data-tema="rosa-claro"]{
+    --main-bg:#FFD3DF; --main-fg:var(--ink); --line:rgba(9,9,11,.16);
+    --kick-bg:var(--pink); --kick-fg:var(--ink);
+    --tick-bg:var(--pink); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#fff;
+    --tl-bg:#FFD3DF; --tl-fg:var(--ink);
+    --clock-bg:#FFD3DF; --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
+    --sq:var(--pink); --sq2:#fff; --pxz:rgba(255,172,192,.5); --pxz2:#fff;
+  }
+  #stage[data-tema="rosa-intenso"]{
+    --main-bg:#FF8FB0; --main-fg:var(--ink); --line:rgba(9,9,11,.22);
+    --kick-bg:#FFD3DF; --kick-fg:var(--ink);
+    --tick-bg:#FFD3DF; --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#FF8FB0;
+    --tl-bg:#FF8FB0; --tl-fg:var(--ink);
+    --clock-bg:#FF8FB0; --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
+    --sq:#FF8FB0; --sq2:#fff; --pxz:rgba(255,255,255,.3); --pxz2:#FFD3DF;
   }
   #stage[data-tema="gris"]{
     --main-bg:var(--grey); --main-fg:var(--ink); --line:rgba(9,9,11,.16);
-    --kick-bg:var(--pink); --kick-fg:var(--ink); --dot:var(--ink);
+    --kick-bg:var(--pink); --kick-fg:var(--ink);
     --tick-bg:var(--pink); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#fff;
     --tl-bg:var(--grey); --tl-fg:var(--ink);
     --clock-bg:var(--grey); --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
-    --foot-bg:var(--grey); --foot-fg:var(--ink); --sq:var(--grey); --sq2:var(--pink);
+    --sq:var(--grey); --sq2:var(--pink); --pxz:rgba(255,172,192,.6); --pxz2:#fff;
+  }
+  #stage[data-tema="gris-claro"]{
+    --main-bg:#F1EFEB; --main-fg:var(--ink); --line:rgba(9,9,11,.14);
+    --kick-bg:var(--grey); --kick-fg:var(--ink);
+    --tick-bg:var(--grey); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#fff;
+    --tl-bg:#F1EFEB; --tl-fg:var(--ink);
+    --clock-bg:#F1EFEB; --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
+    --sq:var(--grey); --sq2:#fff; --pxz:rgba(228,225,220,.8); --pxz2:var(--pink);
+  }
+  #stage[data-tema="gris-medio"]{
+    --main-bg:#C9C5BE; --main-fg:var(--ink); --line:rgba(9,9,11,.2);
+    --kick-bg:var(--grey); --kick-fg:var(--ink);
+    --tick-bg:var(--grey); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#C9C5BE;
+    --tl-bg:#C9C5BE; --tl-fg:var(--ink);
+    --clock-bg:#C9C5BE; --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
+    --sq:#C9C5BE; --sq2:#fff; --pxz:rgba(255,255,255,.3); --pxz2:var(--grey);
   }
   #stage[data-tema="blanco"]{
     --main-bg:#fff; --main-fg:var(--ink); --line:rgba(9,9,11,.14);
-    --kick-bg:var(--pink); --kick-fg:var(--ink); --dot:var(--ink);
+    --kick-bg:var(--pink); --kick-fg:var(--ink);
     --tick-bg:var(--pink); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#fff;
     --tl-bg:var(--grey); --tl-fg:var(--ink);
     --clock-bg:var(--grey); --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
-    --foot-bg:var(--pink); --foot-fg:var(--ink); --sq:var(--pink); --sq2:var(--grey);
+    --sq:var(--pink); --sq2:var(--grey); --pxz:rgba(255,172,192,.5); --pxz2:var(--grey);
   }
-  #stage[data-tema="coral"]{
-    --main-bg:var(--coral); --main-fg:var(--ink); --line:rgba(9,9,11,.22);
-    --kick-bg:var(--pink); --kick-fg:var(--ink); --dot:var(--ink);
-    --tick-bg:var(--grey); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:var(--coral);
-    --tl-bg:var(--pink); --tl-fg:var(--ink);
-    --clock-bg:var(--pink); --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
-    --foot-bg:var(--pink); --foot-fg:var(--ink); --sq:var(--coral); --sq2:#fff;
+  #stage[data-tema="blanco-gris"]{
+    --main-bg:#fff; --main-fg:var(--ink); --line:rgba(9,9,11,.14);
+    --kick-bg:var(--grey); --kick-fg:var(--ink);
+    --tick-bg:var(--grey); --tick-fg:var(--ink); --tick-name:var(--ink); --sep:#fff;
+    --tl-bg:#fff; --tl-fg:var(--ink);
+    --clock-bg:var(--grey); --clock-fg:var(--ink); --clock-acc:var(--ink); --logo:var(--ink);
+    --sq:var(--grey); --sq2:var(--pink); --pxz:rgba(228,225,220,.7); --pxz2:var(--pink);
   }
-  #stage[data-tema="blanco"] .main,#stage[data-tema="blanco"] .qr,#stage[data-tema="gris"] .main,#stage[data-tema="gris"] .qr{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.14)}
-
-  #stage[data-tema="rosa"]{--pxz:rgba(255,255,255,.36);--pxz2:var(--grey)}
-  #stage[data-tema="gris"]{--pxz:rgba(255,172,192,.6);--pxz2:#fff}
-  #stage[data-tema="blanco"]{--pxz:rgba(255,172,192,.5);--pxz2:var(--grey)}
-  #stage[data-tema="coral"]{--pxz:rgba(255,255,255,.3);--pxz2:var(--pink)}
+  #stage[data-tema="gris"] .main,#stage[data-tema="gris-claro"] .main,#stage[data-tema="blanco"] .main,#stage[data-tema="blanco-gris"] .main{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 10px 34px rgba(0,0,0,.14)}
 
   /* ---------- LAYOUT ---------- */
   .z{position:absolute;left:96px;width:1728px;bottom:60px;transform-origin:0 100%;display:flex;align-items:flex-end;gap:var(--gut);visibility:hidden}
   .z *{box-sizing:border-box}
-
-  /* QR */
-  .qr{width:var(--col-qr);flex:none;background:#fff;color:var(--ink);display:flex;flex-direction:column}
-  .qr.off{display:none}
-  .qr-head{padding:14px 24px 12px}
-  .qr-head .l1{display:block;font-family:"Geist Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);line-height:1.2}
-  .qr-head .l2{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:5px;text-transform:uppercase}
-  .qr-img{position:relative;height:calc(var(--row-k) + var(--row-m));padding:10px 24px;overflow:hidden;display:grid;place-items:center}
-  .qr-img img{display:block;width:180px;height:180px}
-  .qr-scan{position:absolute;left:24px;right:24px;height:3px;top:10px;background:var(--hot);box-shadow:0 0 14px 2px rgba(255,79,134,.55);opacity:0}
-  .qr-foot{height:var(--row-t);background:var(--foot-bg);color:var(--foot-fg);display:flex;align-items:center;gap:12px;padding:0 20px;transition:background-color .5s,color .5s;overflow:hidden}
-  .qr-foot b{font-size:32px;font-weight:900;letter-spacing:-.045em;line-height:1;white-space:nowrap;display:inline-block}
-  .qr-foot small{font-family:"Geist Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.06em;line-height:1.2;text-transform:uppercase}
 
   /* CUERPO */
   .stack{flex:1;min-width:0;display:flex;flex-direction:column}
   .row-kick{height:var(--row-k);display:flex;align-items:stretch;justify-content:space-between}
   .kick{display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--kick-bg);color:var(--kick-fg);
     font-family:"Geist Mono",monospace;font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;transition:background-color .5s,color .5s}
-  .kick .dot{width:9px;height:9px;border-radius:50%;background:var(--dot);animation:pulse 1.6s ease-in-out infinite}
+  .kick .dot{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(9,9,11,.55);animation:pulse 1.6s ease-in-out infinite}
   .kick.empty{visibility:hidden}
   @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
   .pxs{position:absolute;top:0;bottom:0;right:var(--col-end);width:320px;pointer-events:none}
@@ -1660,11 +1816,6 @@ addEventListener('keydown', e => {
 <body>
 <div id="stage" data-tema="rosa" data-modo="titular">
   <div class="z" id="z">
-    <div class="qr off" id="qr">
-      <div class="qr-head"><span class="l1" id="qrL1"></span><span class="l2" id="qrL2"></span></div>
-      <div class="qr-img" id="qrImg"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="QR"><i class="qr-scan" id="qrScan"></i></div>
-      <div class="qr-foot" id="qrFoot"><b id="qrPie"></b><small id="qrPieSub"></small></div>
-    </div>
     <div class="stack">
       <div class="row-kick">
         <div class="kick" id="kick"><i class="dot"></i><span id="kickTxt"></span></div>
@@ -1702,21 +1853,16 @@ addEventListener('keydown', e => {
   const POLL_MS = 1500;
   const DEF = {
     visible: true,
-    tema: 'rosa',            // rosa | gris | blanco | coral
+    tema: 'rosa',            // rosa | rosa-claro | rosa-intenso | gris | gris-claro | gris-medio | blanco | blanco-gris
     modo: 'titular',         // titular | persona
     kicker: 'En vivo desde el Cabildo',
     titular: 'Desfile Somos Indu 2026',
     nombre: 'Nombre Apellido',
     handle: '@usuario',
     rol: 'Rol · Marca',
-    qrOn: false,
-    qrL1: 'Escaneá el QR',
-    qrL2: 'Somos Indu',
-    qrPie: '10/12',
-    qrPieSub: 'Cabildo\nHistórico',
     tickerOn: true,
     tickerLabel: 'Somos Indu 2026',
-    ticker: 'Desfile: Somos Indu 2026\nCuándo: Jueves 10/12 · 20 h\nDónde: Cabildo Histórico, ciudad de Córdoba',
+    ticker: 'Desfile: Somos Indu 2026\nCuándo: Jueves 10/12 · 20 h\nDónde: Cabildo Histórico, ciudad de Córdoba\nInstagram: @lametrocordoba · @somosindu · @somoscinelm\nCarreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA',
     tickerVel: 90,
     relojOn: true,
     escala: 1,
@@ -1725,7 +1871,28 @@ addEventListener('keydown', e => {
 
   const $ = id => document.getElementById(id);
   const stage = $('stage'), z = $('z');
-  const TEMAS = ['rosa', 'gris', 'blanco', 'coral'], LEG = { rojo: 'rosa', negro: 'gris' };
+  const TEMAS = ['rosa', 'rosa-claro', 'rosa-intenso', 'gris', 'gris-claro', 'gris-medio', 'blanco', 'blanco-gris'], LEG = { rojo: 'rosa', negro: 'gris', coral: 'rosa' };
+  // Limpieza de lo viejo que pueda estar guardado en la nube o en el navegador:
+  // quita QR / inscripciones / matrícula / descuentos, corrige @lametro y el nombre de la escuela.
+  const VIEJO = /inscrip|2027|matr[ií]cula|descuento|\bqr\b|escane[aá]/i;
+  const arreglar = s => String(s).replace(/@lametro(?![\w.])/gi, '@lametrocordoba').replace(/@somoscineml/gi, '@somoscinelm').replace(/dise[ñn]o y audiovisual/gi, 'Escuela de Diseño y Comunicación Audiovisual');
+  function limpiar(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    for (const k of Object.keys(o)) {
+      if (/^qr/i.test(k) || k === 'cta' || k === 'ctaLabel') { delete o[k]; continue; }
+      const v = o[k];
+      if (v && typeof v === 'object') { limpiar(v); continue; }
+      if (typeof v !== 'string') continue;
+      let t = arreglar(v);
+      if (k === 'ticker') {
+        const sep = v.includes('\n') ? '\n' : (v.includes('|') ? '|' : '\n');
+        t = t.split(/\n|\|/).filter(l => !VIEJO.test(l)).join(sep);
+      }
+      o[k] = t;
+    }
+    return o;
+  }
+
   const temaOk = t => TEMAS.includes(t) ? t : (LEG[t] || 'rosa');
   const params = new URLSearchParams(location.search);
   const isPreview = params.has('preview');
@@ -1840,15 +2007,8 @@ addEventListener('keydown', e => {
   }
   clock(); setInterval(clock, 1000);
 
-  /* ---------- QR: barrido de atención ---------- */
-  setInterval(() => {
-    if (!shown || !S.qrOn || reduced) return;
-    A($('qrScan'), [{ top: '10px', opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { top: '188px', opacity: 0 }], { duration: 1400, easing: 'ease-in-out', fill: 'none' });
-    A($('qrPie'), [{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 600, delay: 1300, fill: 'none' });
-  }, 9000);
-
   /* ---------- entrada / salida ----------
-     Orden: volanta → barra principal → QR → ticker. Todo con ease-out (.16,1,.3,1). */
+     Orden: volanta → barra principal → ticker. Todo con ease-out (.16,1,.3,1). */
   const WIPE_L = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)' }];
   function enter() {
     shown = true;
@@ -1861,10 +2021,6 @@ addEventListener('keydown', e => {
     lines.forEach((l, i) => A(l, [{ transform: i === 2 ? 'scaleX(0)' : 'scaleY(0)' }, { transform: 'none' }], { duration: T(1000), delay: T(320 + i * 80) }));
     A($('logo'), [{ opacity: 0, transform: 'translateY(28%)' }, { opacity: 1, transform: 'none' }], { duration: T(700), delay: T(520) });
     textIn(360);
-    // 3 · QR
-    A($('qr'), [{ clipPath: 'inset(100% 0 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: T(880), delay: T(230) });
-    A($('qrImg').firstElementChild, [{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'none' }], { duration: T(700), delay: T(470) });
-    A($('qrFoot'), WIPE_L, { duration: T(700), delay: T(560) });
     // 4 · ticker + reloj
     A($('tickRow'), WIPE_L, { duration: T(900), delay: T(350) });
     A($('clock'), [{ opacity: 0 }, { opacity: 1 }], { duration: T(500), delay: T(760) });
@@ -1877,8 +2033,6 @@ addEventListener('keydown', e => {
     textOut();
     A($('logo'), [{ opacity: 1 }, { opacity: 0 }], { duration: T(240) });
     A($('tickRow'), [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: T(520), delay: 0, easing: IN });
-    A($('qrFoot'), [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: T(360), delay: T(60), easing: IN });
-    A($('qr'), [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: T(560), delay: T(120), easing: IN });
     A($('main'), [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 0 0 100%)' }], { duration: T(560), delay: T(200), easing: IN });
     const lastA = A($('kick'), [{ clipPath: 'inset(0 0 0 0)' }, { clipPath: 'inset(0 100% 0 0)' }], { duration: T(380), delay: T(300), easing: IN });
     lastA.finished.then(() => { if (!shown) z.style.visibility = 'hidden'; }).catch(() => {});
@@ -1896,21 +2050,18 @@ addEventListener('keydown', e => {
   }
 
   function render(prev) {
+    limpiar(S);
     applyZoom();
     stage.dataset.tema = temaOk(S.tema);
     $('kickTxt').textContent = S.kicker;
     $('kick').classList.toggle('empty', !S.kicker);
-    $('qr').classList.toggle('off', true);
-    $('qrL1').textContent = S.qrL1; $('qrL2').textContent = S.qrL2;
-    $('qrPie').textContent = S.qrPie;
-    $('qrPieSub').innerHTML = esc(S.qrPieSub).replace(/\n/g, '<br>');
     $('tickRow').classList.toggle('off', !S.tickerOn);
     $('tickLabel').textContent = S.tickerLabel; $('tickLabel').style.display = S.tickerLabel ? '' : 'none';
     $('clock').classList.toggle('off', !S.relojOn);
 
     const textChanged = !prev || prev.modo !== S.modo || prev.titular !== S.titular || prev.nombre !== S.nombre
       || prev.handle !== S.handle || prev.rol !== S.rol || prev.escala !== S.escala;
-    const layoutChanged = !prev || prev.qrOn !== S.qrOn || prev.tickerLabel !== S.tickerLabel || prev.relojOn !== S.relojOn || prev.zoom !== S.zoom;
+    const layoutChanged = !prev || prev.tickerLabel !== S.tickerLabel || prev.relojOn !== S.relojOn || prev.zoom !== S.zoom;
 
     if (!prev || prev.ticker !== S.ticker || layoutChanged || prev.tickerOn !== S.tickerOn) buildTicker();
 
@@ -2028,10 +2179,10 @@ addEventListener('keydown', e => {
     fila de etiquetas mono arriba, titular gigante de interlineado apretado con la
     última línea en color de contraste, fila de datos en columnas debajo.
     Anclajes compartidos con el zócalo: márgenes Title Safe (96 / 54 / 60),
-    columna derecha de 300 (QR + lametro/reloj), ticker de 72 a lo ancho.
+    columna derecha de 300 (lametro/reloj), ticker de 72 a lo ancho.
   */
   :root{
-    --pink:#FFACC0; --grey:#E4E1DC; --coral:#FD6550; --hot:#FF4F86; --ink:#09090B; --white:#FFFFFF; --g1:#18181B; --g2:#27272A;
+    --pink:#FFACC0; --grey:#E4E1DC; --ink:#09090B; --white:#FFFFFF; --g1:#18181B; --g2:#27272A;
     --ease:cubic-bezier(.16,1,.3,1);
     --cell:120px;
   }
@@ -2040,31 +2191,63 @@ addEventListener('keydown', e => {
     font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 
   /* ---------- VARIANTES (colores) ----------
-     Se eligen con data-tema (rosa | gris | blanco | coral). Por defecto: inicio = rosa, cierre = gris. Textos siempre en negro. */
+     Se eligen con data-tema (rosa | rosa-claro | rosa-intenso | gris | gris-claro | gris-medio | blanco | blanco-gris). Por defecto: inicio = gris, cierre = rosa. Textos siempre en negro. */
   [data-tema="rosa"]{
     --bg:var(--pink); --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
     --line:rgba(9,9,11,.07); --ghost:rgba(255,255,255,.30);
     --tick-bg:var(--grey); --tick-fg:var(--ink); --sep:var(--pink); --tlab-bg:#fff; --tlab-fg:var(--ink);
-    --foot-bg:var(--grey); --foot-fg:var(--ink); --sq-a:#fff; --sq-b:var(--grey); --scan:rgba(9,9,11,.2);
-    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18) }
+    --sq-a:#fff; --sq-b:var(--grey); --scan:rgba(9,9,11,.2);
+    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:rgba(255,255,255,.34); --px2:var(--grey); --px3:#FFD3DF }
+  [data-tema="rosa-claro"]{
+    --bg:#FFD3DF; --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
+    --line:rgba(9,9,11,.06); --ghost:rgba(255,172,192,.5);
+    --tick-bg:var(--pink); --tick-fg:var(--ink); --sep:#fff; --tlab-bg:#fff; --tlab-fg:var(--ink);
+    --sq-a:var(--pink); --sq-b:#fff; --scan:rgba(255,79,134,.3);
+    --brand-bg:var(--pink); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:rgba(255,172,192,.55); --px2:#fff; --px3:var(--grey) }
+  [data-tema="rosa-intenso"]{
+    --bg:#FF8FB0; --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
+    --line:rgba(9,9,11,.08); --ghost:rgba(255,255,255,.25);
+    --tick-bg:#FFD3DF; --tick-fg:var(--ink); --sep:#FF8FB0; --tlab-bg:#fff; --tlab-fg:var(--ink);
+    --sq-a:#fff; --sq-b:#FFD3DF; --scan:rgba(9,9,11,.2);
+    --brand-bg:#FFD3DF; --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:rgba(255,255,255,.3); --px2:#FFD3DF; --px3:#fff }
   [data-tema="gris"]{
     --bg:var(--grey); --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
     --line:rgba(9,9,11,.06); --ghost:rgba(255,172,192,.45);
     --tick-bg:var(--pink); --tick-fg:var(--ink); --sep:#fff; --tlab-bg:#fff; --tlab-fg:var(--ink);
-    --foot-bg:var(--pink); --foot-fg:var(--ink); --sq-a:var(--pink); --sq-b:#fff; --scan:rgba(255,79,134,.35);
-    --brand-bg:var(--pink); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18) }
+    --sq-a:var(--pink); --sq-b:#fff; --scan:rgba(255,79,134,.35);
+    --brand-bg:var(--pink); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:var(--pink); --px2:#fff; --px3:#FFD3DF }
+  [data-tema="gris-claro"]{
+    --bg:#F1EFEB; --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
+    --line:rgba(9,9,11,.06); --ghost:rgba(228,225,220,.8);
+    --tick-bg:var(--grey); --tick-fg:var(--ink); --sep:#fff; --tlab-bg:#fff; --tlab-fg:var(--ink);
+    --sq-a:var(--grey); --sq-b:#fff; --scan:rgba(9,9,11,.15);
+    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:var(--grey); --px2:var(--pink); --px3:#C9C5BE }
+  [data-tema="gris-medio"]{
+    --bg:#C9C5BE; --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
+    --line:rgba(9,9,11,.08); --ghost:rgba(255,255,255,.28);
+    --tick-bg:var(--grey); --tick-fg:var(--ink); --sep:#C9C5BE; --tlab-bg:#fff; --tlab-fg:var(--ink);
+    --sq-a:#fff; --sq-b:var(--grey); --scan:rgba(9,9,11,.2);
+    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:rgba(255,255,255,.3); --px2:var(--grey); --px3:var(--pink) }
   [data-tema="blanco"]{
     --bg:#fff; --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
     --line:rgba(9,9,11,.06); --ghost:rgba(255,172,192,.35);
     --tick-bg:var(--pink); --tick-fg:var(--ink); --sep:#fff; --tlab-bg:var(--grey); --tlab-fg:var(--ink);
-    --foot-bg:var(--pink); --foot-fg:var(--ink); --sq-a:var(--pink); --sq-b:var(--grey); --scan:rgba(255,79,134,.35);
-    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18) }
-  [data-tema="coral"]{
-    --bg:var(--coral); --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
-    --line:rgba(9,9,11,.08); --ghost:rgba(255,255,255,.22);
-    --tick-bg:var(--pink); --tick-fg:var(--ink); --sep:var(--coral); --tlab-bg:#fff; --tlab-fg:var(--ink);
-    --foot-bg:var(--pink); --foot-fg:var(--ink); --sq-a:#fff; --sq-b:var(--pink); --scan:rgba(9,9,11,.2);
-    --brand-bg:var(--pink); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18) }
+    --sq-a:var(--pink); --sq-b:var(--grey); --scan:rgba(255,79,134,.35);
+    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:var(--pink); --px2:var(--grey); --px3:#FFD3DF }
+  [data-tema="blanco-gris"]{
+    --bg:#fff; --fg:var(--ink); --accent:var(--ink); --mark:var(--ink); --dim:rgba(9,9,11,.6); --rule:rgba(9,9,11,.28);
+    --line:rgba(9,9,11,.06); --ghost:rgba(228,225,220,.7);
+    --tick-bg:var(--grey); --tick-fg:var(--ink); --sep:#fff; --tlab-bg:#F1EFEB; --tlab-fg:var(--ink);
+    --sq-a:var(--grey); --sq-b:var(--pink); --scan:rgba(9,9,11,.15);
+    --brand-bg:var(--grey); --brand-fg:var(--ink); --brand-line:rgba(9,9,11,.18);
+    --px:var(--grey); --px2:var(--pink); --px3:#F1EFEB }
   #stage{background:var(--bg);color:var(--fg)}
   /* Bloques pixelados escalonados (del flyer), alineados a la grilla de fondo */
   .px{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -2073,10 +2256,6 @@ addEventListener('keydown', e => {
   .px i.pl{animation:pxin 1s var(--ease) both,pxp 8s ease-in-out infinite}
   @keyframes pxin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
   @keyframes pxp{0%,100%{opacity:1}50%{opacity:.4}}
-  [data-tema="rosa"]{--px:rgba(255,255,255,.34);--px2:var(--grey);--px3:var(--coral)}
-  [data-tema="gris"]{--px:var(--pink);--px2:#fff;--px3:var(--coral)}
-  [data-tema="blanco"]{--px:var(--pink);--px2:var(--grey);--px3:var(--coral)}
-  [data-tema="coral"]{--px:var(--pink);--px2:rgba(255,255,255,.4);--px3:#fff}
 
 
   /* ---------- FONDO (loops exactos) ---------- */
@@ -2099,8 +2278,8 @@ addEventListener('keydown', e => {
     font-family:"Geist Mono",monospace;font-size:17px;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
   .head .dim{color:var(--dim)}
   .head .c1{display:flex;align-items:center;gap:12px}
-  .rec{width:11px;height:11px;border-radius:50%;background:var(--mark);animation:blink 1.2s steps(1) infinite;flex:none}
-  [data-escena="fin"] .rec{border-radius:0;background:var(--ink);animation:none}
+  .rec{width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(9,9,11,.55);animation:blink 1.2s steps(1) infinite;flex:none}
+  [data-escena="fin"] .rec{border-radius:0;background:#fff;animation:none}
   @keyframes blink{50%{opacity:0}}
   .head .c4{text-align:right}
   .rule{position:absolute;left:96px;right:96px;top:98px;height:1px;background:var(--rule);transform-origin:left;animation:grow 1.2s var(--ease) .1s both}
@@ -2119,7 +2298,7 @@ addEventListener('keydown', e => {
   @keyframes pop{0%,10%{transform:scale(1)}16%{transform:scale(0)}26%,100%{transform:scale(1)}}
 
   /* ---------- FILA DE DATOS ---------- */
-  .info{position:absolute;left:96px;width:1388px;top:820px;height:88px;display:grid;grid-template-columns:520px 300px 1fr;column-gap:40px;align-items:start}
+  .info{position:absolute;left:96px;width:1388px;top:820px;height:88px;display:grid;grid-template-columns:520px 400px 1fr;column-gap:40px;align-items:start}
   .sub{margin:0;font-size:31px;font-weight:700;letter-spacing:-.02em;line-height:1.16}
   .mono2{font-family:"Geist Mono",monospace;font-size:17px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;line-height:1.45}
   .mono2 span{display:block}
@@ -2139,28 +2318,16 @@ addEventListener('keydown', e => {
   /* Cierre: lista de redes con filetes (como la slide "Gracias.") */
   .links{position:absolute;left:96px;width:1388px;top:600px;display:none}
   [data-escena="fin"] .links{display:block}
-  .links a{display:grid;grid-template-columns:52px 1fr auto;align-items:center;height:68px;border-top:1px solid var(--rule);color:var(--fg);text-decoration:none}
+  .links a{display:grid;grid-template-columns:52px 1fr auto;align-items:center;height:58px;border-top:1px solid var(--rule);color:var(--fg);text-decoration:none}
   .links a:last-child{border-bottom:1px solid var(--rule)}
   .links svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:square}
   .links b{font-size:44px;font-weight:800;letter-spacing:-.035em;line-height:1}
   .links small{font-family:"Geist Mono",monospace;font-size:17px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
   [data-escena="fin"] .hl{bottom:500px}
-  [data-escena="fin"] .info{top:846px}
+  [data-escena="fin"] .info{top:862px}
 
   /* ---------- COLUMNA DERECHA (igual al zócalo) ---------- */
   .col{position:absolute;right:96px;width:300px;bottom:60px;display:flex;flex-direction:column;gap:8px}
-  .qr{background:#fff;color:var(--ink)}
-  .qr.off{display:none}
-  .qr-head{padding:20px 28px 14px}
-  .qr-head .l1{display:block;font-family:"Geist Mono",monospace;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
-  .qr-head .l2{display:block;font-size:36px;font-weight:800;letter-spacing:-.035em;line-height:1;margin-top:6px;text-transform:uppercase}
-  .qr-img{position:relative;padding:4px 28px 20px;overflow:hidden}
-  .qr-img img{display:block;width:244px;height:244px}
-  .qr-scan{position:absolute;left:28px;right:28px;top:4px;height:3px;background:var(--hot);box-shadow:0 0 16px 2px rgba(255,79,134,.55);will-change:transform,opacity;animation:qrscan 8s ease-in-out infinite}
-  @keyframes qrscan{0%,72%{transform:translate3d(0,0,0);opacity:0}74%{opacity:1}96%{transform:translate3d(0,240px,0);opacity:1}100%{transform:translate3d(0,240px,0);opacity:0}}
-  .qr-foot{height:72px;display:flex;align-items:center;gap:14px;padding:0 24px;background:var(--foot-bg);color:var(--foot-fg)}
-  .qr-foot b{font-size:40px;font-weight:900;letter-spacing:-.05em;line-height:1}
-  .qr-foot small{font-family:"Geist Mono",monospace;font-size:13px;font-weight:700;letter-spacing:.06em;line-height:1.2;text-transform:uppercase}
 
   .brand{background:var(--brand-bg);display:flex;flex-direction:column;box-shadow:inset 0 0 0 1px var(--brand-line)}
   .brand .logo{height:72px;display:grid;place-items:center;border-bottom:1px solid var(--brand-line)}
@@ -2218,11 +2385,6 @@ addEventListener('keydown', e => {
   </section>
 
   <div class="col">
-    <div class="qr in off" id="qr" style="animation-delay:.3s">
-      <div class="qr-head"><span class="l1" id="qrL1">Escaneá el QR</span><span class="l2" id="qrL2">Somos Indu</span></div>
-      <div class="qr-img"><img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="QR"><i class="qr-scan"></i></div>
-      <div class="qr-foot"><b id="qrPie">10/12</b><small>Cabildo<br>Histórico</small></div>
-    </div>
     <div class="brand in" style="animation-delay:.2s">
       <div class="logo"><svg viewBox="0 0 287.57 62.28" aria-label="la metro"><polygon points="0 0 0 61.01 5.42 61.01 5.42 0 0 0 0 0"/><path d="M185.94,3.6v13.26h-7.42v8.11h7.42v26.03c0,8.82,6.56,10.51,14.12,10.51,2.43,0,5.06-.07,7.13-.42v-9.52c-1.28.28-2.5.35-3.78.35-4.14,0-5.2-.99-5.2-5.08v-21.87h8.99v-8.11h-8.99V3.6h-12.27Z"/><path d="M85.94,15.66c-5.78,0-10.48,2.68-13.62,7.19h-.22v-6h-11.55v44.15h12.27v-25.6c0-8.67,5.85-10.23,8.28-10.23,7.78,0,7.49,5.92,7.49,11.07v24.76h12.19v-24.61c0-5.5,1.28-11.22,8.2-11.22s7.49,4.94,7.49,10.79v25.04h12.27v-29.55c0-11.43-6.85-15.8-16.33-15.8-6.21,0-10.84,3.53-13.41,7.33-2.43-5.29-7.49-7.33-13.05-7.33h0Z"/><path d="M238.92,15.66c-5.92,0-11.98,3.88-14.19,9.38h-.22v-8.18h-11.62v44.15h12.26v-19.96c0-7.76,3.14-14.11,12.13-14.11,1.43,0,3.21.14,4.35.42v-11.28c-.78-.28-1.85-.42-2.71-.42h0Z"/><path d="M155.91,15.66c-13.55,0-22.82,10.09-22.82,23.34s8.77,23.21,22.82,23.21c10.06,0,17.4-4.44,20.9-14.88h-10.84c-.79,2.75-4.71,5.71-9.63,5.71-6.85,0-10.62-3.53-10.98-11.21h32.24c.86-13.54-6.49-26.17-21.68-26.17ZM145.35,34.21c.22-3.46,2.42-9.45,10.2-9.45,5.99,0,8.63,3.24,9.77,9.45h-19.97Z"/><path d="M264.39,15.66c-13.98,0-23.04,9.24-23.04,23.34s9.06,23.21,23.04,23.21,23.18-9.24,23.18-23.21-9.06-23.34-23.18-23.34ZM264.39,53.04c-8.27,0-10.77-7.05-10.77-14.04s2.5-14.18,10.77-14.18,10.92,7.05,10.92,14.18-2.5,14.04-10.92,14.04Z"/><path d="M53.06,56.5c-2.21,0-3.21-1.2-3.21-3.24v-23.42c0-11.78-8.56-14.18-16.4-14.18-10.2,0-17.55,4.44-18.05,14.74h5.42c.21-7.12,5.2-10.23,11.91-10.23s11.7,1.83,11.7,9.03c0,4.87-2.49,5.5-6.99,6-11.77,1.41-23.96,1.83-23.96,14.17,0,8.89,6.78,12.91,14.98,12.91s12.41-3.24,16.19-8.96h.21c0,4.58.86,7.69,6.42,7.69,1.42,0,2.28-.07,3.5-.35v-4.51c-.43.14-1.14.35-1.71.35ZM44.43,43.94c.07,8.61-7.27,13.75-15.55,13.75-5.06,0-9.91-3.24-9.91-8.68,0-8.6,11.41-8.53,20.68-10.16,1.5-.28,3.85-.7,4.57-1.97h.21v7.05Z"/></svg></div>
       <div class="clock"><span id="hh">00</span><span class="colon" aria-hidden="true"><b></b><b></b></span><span id="mm">00</span><i class="sec" id="sec"></i></div>
@@ -2250,7 +2412,28 @@ addEventListener('keydown', e => {
   const $ = id => document.getElementById(id);
   const stage = $('stage');
   const escena = stage.dataset.escena;
-  const TEMAS = ['rosa', 'gris', 'blanco', 'coral'], LEG = { rojo: 'rosa', negro: 'gris' };
+  const TEMAS = ['rosa', 'rosa-claro', 'rosa-intenso', 'gris', 'gris-claro', 'gris-medio', 'blanco', 'blanco-gris'], LEG = { rojo: 'rosa', negro: 'gris', coral: 'rosa' };
+  // Limpieza de lo viejo que pueda estar guardado en la nube o en el navegador:
+  // quita QR / inscripciones / matrícula / descuentos, corrige @lametro y el nombre de la escuela.
+  const VIEJO = /inscrip|2027|matr[ií]cula|descuento|\bqr\b|escane[aá]/i;
+  const arreglar = s => String(s).replace(/@lametro(?![\w.])/gi, '@lametrocordoba').replace(/@somoscineml/gi, '@somoscinelm').replace(/dise[ñn]o y audiovisual/gi, 'Escuela de Diseño y Comunicación Audiovisual');
+  function limpiar(o) {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return o;
+    for (const k of Object.keys(o)) {
+      if (/^qr/i.test(k) || k === 'cta' || k === 'ctaLabel') { delete o[k]; continue; }
+      const v = o[k];
+      if (v && typeof v === 'object') { limpiar(v); continue; }
+      if (typeof v !== 'string') continue;
+      let t = arreglar(v);
+      if (k === 'ticker') {
+        const sep = v.includes('\n') ? '\n' : (v.includes('|') ? '|' : '\n');
+        t = t.split(/\n|\|/).filter(l => !VIEJO.test(l)).join(sep);
+      }
+      o[k] = t;
+    }
+    return o;
+  }
+
   const temaOk = t => TEMAS.includes(t) ? t : (LEG[t] || null);
   const temaDef = escena === 'inicio' ? 'gris' : 'rosa';
   stage.dataset.tema = temaDef;
@@ -2281,15 +2464,15 @@ addEventListener('keydown', e => {
     autor: 'Cabildo Histórico', rol: 'Ciudad de Córdoba',
     etiqueta: 'Somos Indu 2026',
     fondo: 'Somos Indu',
-    ticker: 'Desfile Somos Indu 2026|Jueves 10/12 · 20 h|Cabildo Histórico, ciudad de Córdoba|La Metro · American Models Management'
+    ticker: 'Desfile Somos Indu 2026|Jueves 10/12 · 20 h|Cabildo Histórico, ciudad de Córdoba|@lametrocordoba|@somosindu|@somoscinelm|Carreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA'
   } : {
     volanta: 'Transmisión finalizada',
     titulo: 'Gracias por|acompañarnos.',
     subtitulo: 'Nos vemos en la próxima.',
-    autor: 'La Metro', rol: 'Desfile Somos Indu 2026',
+    autor: 'La Metro', rol: 'Escuela de Diseño y Comunicación Audiovisual',
     etiqueta: 'Hasta la próxima',
     fondo: 'Gracias',
-    ticker: 'Gracias por acompañarnos|Desfile Somos Indu 2026|@lametro|lametro.edu.ar'
+    ticker: 'Gracias por acompañarnos|Desfile Somos Indu 2026|@lametrocordoba|@somosindu|@somoscinelm|lametro.edu.ar|Carreras: Cine y TV - Sonido - Diseño de Indumentaria - Diseño Gráfico - Desarrollo de Videojuegos con IA'
   };
 
   /* ---------- configuración vigente ---------- */
@@ -2389,7 +2572,7 @@ addEventListener('keydown', e => {
 
   /* ---------- pinta todo el contenido ---------- */
   function render() {
-    cfg = Object.assign({}, panel, urlCfg);
+    cfg = limpiar(Object.assign({}, panel, urlCfg));
     stage.dataset.tema = temaOk(cfg.tema) || temaDef;
 
     $('volanta').textContent = get('volanta', D.volanta);
@@ -2413,18 +2596,15 @@ addEventListener('keydown', e => {
         : `<div class="count"><small>${esc(get('etiquetaEstado', 'Estado'))}</small><div class="signal"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span><span>${esc(get('estado', 'Preparando señal // en instantes'))}</span></div></div>`;
     } else {
       const rows = [
-        ['ig', get('ig', '@lametro'), get('igLabel', 'Instagram')],
-        ['web', get('web', 'lametro.edu.ar'), get('webLabel', 'Web')],
-        ['cta', get('cta', 'Desfile Somos Indu 2026'), get('ctaLabel', 'Gracias por ser parte')]
+        ['ig', get('ig', '@lametrocordoba'), get('igLabel', 'Instagram')],
+        ['ig', get('ig2', '@somosindu'), get('ig2Label', 'Instagram')],
+        ['ig', get('ig3', '@somoscinelm'), get('ig3Label', 'Instagram')],
+        ['web', get('web', 'lametro.edu.ar'), get('webLabel', 'Web')]
       ].filter(r => r[1]);
       $('links').innerHTML = rows.map(([k, t, l]) => `<a>${ICON[k]}<b>${esc(t)}</b><small>${esc(l)}</small></a>`).join('');
       slot.innerHTML = `<div class="mono2"><span>${esc(get('cierre', 'Fin de la transmisión'))}</span><span class="dim" id="endTime"></span></div>`;
     }
 
-    $('qr').classList.toggle('off', true);
-    $('qrL1').textContent = get('qrL1', 'Escaneá el QR');
-    $('qrL2').textContent = get('qrL2', 'Somos Indu');
-    $('qrPie').textContent = get('qrPie', '10/12');
 
     $('tLabel').textContent = get('etiqueta', D.etiqueta);
     $('tLabel').style.display = $('tLabel').textContent ? '' : 'none';
@@ -2501,13 +2681,298 @@ addEventListener('keydown', e => {
 </body>
 </html>
 </script>
+<script type="text/x-tpl" id="tpl-creditos"><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Créditos · La Metro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@600;700;800;900&family=Geist+Mono:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  /*
+    Placa de créditos 1920×1080 para OBS. Fondo transparente: se superpone al video.
+    Nombres en blanco con sombra negra (Geist), roles en mono con el color elegido.
+    Direcciones: rl (derecha a izquierda), lr (izquierda a derecha), up (de abajo hacia arriba).
+  */
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+  body.preview{background:#1c1c1f}
+  body.preview.bg-check{background:#121215 repeating-conic-gradient(#161619 0 25%,#0f0f11 0 50%) 0 0/32px 32px}
+  body.preview.bg-light{background:linear-gradient(160deg,#e7e5e1,#c9c5be)}
+  body.preview.bg-dark{background:radial-gradient(ellipse at 45% 30%,#4a4643,#16151a 72%)}
+
+  #stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;transform-origin:0 0;
+    font-family:"Geist",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+    --role:#FFACC0;--k:1;--sh:0 2px 3px rgba(0,0,0,.9),0 5px 24px rgba(0,0,0,.7)}
+  #veil{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .8s ease}
+  /* Fondo sólido opcional, grilla y bloques pixelados (los mismos del resto del streaming) */
+  #bgc,#gridc,#pxl{position:absolute;inset:0;pointer-events:none}
+  #bgc{background:transparent;transition:background-color .5s}
+  #gridc{display:none;background-image:linear-gradient(var(--gl,rgba(9,9,11,.07)) 1px,transparent 1px),linear-gradient(90deg,var(--gl,rgba(9,9,11,.07)) 1px,transparent 1px);background-size:120px 120px;background-position:96px 54px}
+  #pxl{overflow:hidden}
+  #pxl i{position:absolute;animation:pxin 1s cubic-bezier(.16,1,.3,1) both}
+  #pxl i.pl{animation:pxin 1s cubic-bezier(.16,1,.3,1) both,pxp 8s ease-in-out infinite}
+  @keyframes pxin{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:none}}
+  @keyframes pxp{0%,100%{opacity:1}50%{opacity:.4}}
+  #win{position:absolute;inset:0;overflow:hidden}
+  [data-dir="rl"] #win,[data-dir="lr"] #win{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+  [data-dir="up"] #win{
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%);
+    mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+
+  #track{position:absolute;left:0;top:0;display:flex;will-change:transform}
+  [data-dir="rl"] #track,[data-dir="lr"] #track{width:max-content}
+  .seq{display:flex;flex:none;align-items:flex-start;gap:calc(110px * var(--k) * var(--gp,1))}
+  .lgap{flex:none;display:block}
+  .spc{flex:none;width:calc(90px * var(--k) * var(--gp,1))}
+  .cr{flex:none;max-width:calc(860px * var(--k))}
+  .cr.h{max-width:calc(1300px * var(--k))}
+
+  /* Horizontal: la primera línea del texto es la primera que entra, en cualquiera de los dos sentidos */
+  [data-dir="lr"] #track,[data-dir="lr"] .seq{flex-direction:row-reverse}
+
+  /* Vertical */
+  [data-dir="up"] #track{left:96px;width:1728px;flex-direction:column;align-items:center}
+  [data-dir="up"] .seq{flex-direction:column;align-items:center;gap:calc(64px * var(--k) * var(--gp,1))}
+  [data-dir="up"] .spc{width:auto;height:calc(70px * var(--k) * var(--gp,1))}
+  [data-dir="up"] .cr{max-width:1500px;text-align:center}
+  [data-dir="up"] .cr.h{max-width:1600px}
+  [data-dir="up"] .role{justify-content:center}
+
+  .role{display:flex;align-items:center;gap:calc(12px * var(--k));margin-bottom:calc(10px * var(--k));white-space:nowrap;
+    font-family:"Geist Mono",monospace;font-weight:700;font-size:calc(22px * var(--k) * var(--rk,1));letter-spacing:.16em;text-transform:uppercase;
+    color:var(--role);text-shadow:var(--sh)}
+  .role i{flex:none;width:calc(14px * var(--k) * var(--rk,1));height:calc(14px * var(--k) * var(--rk,1));background:var(--role);box-shadow:0 2px 4px rgba(0,0,0,.65)}
+  .nm{font-weight:800;font-size:calc(64px * var(--k));line-height:1.06;letter-spacing:-.035em;text-transform:var(--up,uppercase);
+    color:var(--nm,#fff);text-shadow:var(--sh)}
+  .hd{font-weight:900;font-size:calc(108px * var(--k));line-height:.98;letter-spacing:-.045em;text-transform:var(--up,uppercase);
+    color:var(--nm,#fff);text-shadow:var(--sh)}
+
+  /* Una sola línea continua (estilo TV): rol y nombres juntos, sin cortes ni saltos hacia abajo */
+  [data-line="1"] .seq{align-items:center}
+  [data-line="1"] .cr,[data-line="1"] .cr.h{max-width:none;display:flex;align-items:center;gap:calc(22px * var(--k));white-space:nowrap}
+  [data-line="1"] .role{margin-bottom:0}
+  [data-line="1"] .nm,[data-line="1"] .hd{white-space:nowrap}
+  [data-line="1"] .hd{font-size:calc(72px * var(--k))}
+  .nm .dt{display:inline-block;width:.26em;height:.26em;background:var(--role);margin:0 .55em;vertical-align:middle}
+</style>
+</head>
+<body>
+<div id="stage" data-dir="rl">
+  <div id="veil"></div>
+  <div id="bgc"></div>
+  <div id="gridc"></div>
+  <div id="pxl"></div>
+  <div id="win"><div id="track"></div></div>
+</div>
+
+<script>
+(() => {
+  /*
+    Contenido: panel de escenas (estado "creditos"). Llega por el mismo camino que inicio y fin.
+    Texto: una línea por crédito ("Rol: Nombre, Nombre"), línea en blanco = nueva sección,
+    línea sin ":" = título grande.
+  */
+  const SKEY = 'lametro-escenas-state', AKEY = 'lametro-zocalo-api';
+  const DEFAULT_API_URL = '';
+  const POLL_MS = 3000;
+  const P = new URLSearchParams(location.search);
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), track = $('track'), veil = $('veil'), bgc = $('bgc'), gridc = $('gridc'), pxl = $('pxl');
+  const isPreview = P.has('preview');
+  if (isPreview) document.body.classList.add('preview', 'bg-' + (P.get('bg') || 'dark'));
+
+  const ROLE = { 'rosa': '#FFACC0', 'rosa-claro': '#FFD3DF', 'rosa-intenso': '#FF8FB0', 'gris': '#E4E1DC', 'gris-claro': '#F1EFEB', 'gris-medio': '#C9C5BE', 'blanco': '#FFFFFF', 'blanco-gris': '#F1EFEB' };
+  const LEG = { rojo: 'rosa', negro: 'gris', coral: 'rosa' };
+  const D = { tema: 'rosa', texto: "Desfile Somos Indu 2026\n\nCoordinación general: Juan Manuel Fernández y Denis Molina\nProducción: Sofía Galeano\nZocalista: Sofía Fernández\nSwitcher: Magalí Nitz\nSonido: Azure\nAyudante de sonido: Ignacio Herrera\nCámara y luces: Martiniano Storni, Arantzazu Ortega, Guillermina Lascano\nAsistente de cámara: Fransisco Petrone\nArte y escenografía: Tadeo Gutierrez y Gala Pires\nEléctrico y controlador de OBS: Tomás Gera\n\nGracias por acompañarnos", dir: 'rl', vel: 90, tam: 1, pos: 'centro', loop: '1', veil: 0,
+    bg: 'none', bgCustom: '#FFACC0', grilla: '1', roleCustom: '#FFACC0', nameColor: 'auto', nameCustom: '#FFFFFF', sombra: '1', mayus: '1', sep: 1,
+    px: '1', pxColor: 'rosa', pxCustom: '#FFACC0', pxPos: 'arriba-der', pxTam: 1, linea: '1', posAjuste: 0, rolTam: 1.5 };
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const off = v => v === '0' || v === 0 || v === false || v === 'false';
+  const hex = v => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v) : null;
+  const lum = h => { const n = parseInt(h.slice(1), 16); return (.299 * (n >> 16) + .587 * ((n >> 8) & 255) + .114 * (n & 255)) / 255; };
+  // Bloques pixelados: [distancia al borde, fila, tono] (el mismo dibujo escalonado de las placas de inicio y fin)
+  const PXC = [[0,0,1],[1,1,1],[0,1,2],[2,2,1],[1,2,1],[0,2,1],[2,3,2],[1,3,1],[0,3,1],[0,4,3]];
+  const PXT = { 'rosa': ['#FFACC0','#FFFFFF','#E4E1DC'], 'rosa-claro': ['#FFD3DF','#FFACC0','#FFFFFF'], 'rosa-intenso': ['#FF8FB0','#FFD3DF','#FFFFFF'], 'gris': ['#E4E1DC','#FFACC0','#FFFFFF'], 'gris-claro': ['#F1EFEB','#E4E1DC','#FFACC0'], 'gris-medio': ['#C9C5BE','#E4E1DC','#FFACC0'], 'blanco': ['#FFFFFF','#FFACC0','#E4E1DC'], 'blanco-gris': ['#F1EFEB','#FFACC0','#FFFFFF'] };
+  const isLoop = c => !(c.loop === '0' || c.loop === 0 || c.loop === false || c.loop === 'false');
+
+  /* ---------- escala a la ventana ---------- */
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = `scale(${s})`;
+    stage.style.left = (innerWidth - 1920 * s) / 2 + 'px';
+    stage.style.top = (innerHeight - 1080 * s) / 2 + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  /* ---------- texto → créditos ---------- */
+  function parse(txt) {
+    const out = []; let gap = false;
+    String(txt == null ? '' : txt).replace(/\r/g, '').split('\n').forEach(raw => {
+      const l = raw.trim();
+      if (!l) { gap = out.length > 0; return; }
+      const m = l.match(/^([^:]{1,70}):\s*(.+)$/);
+      const names = m ? m[2].split(/\s*[;,|]\s*|\s+\/\s+/).map(s => s.trim()).filter(Boolean) : [];
+      if (m && names.length) out.push({ gap, role: m[1].trim(), names });
+      else out.push({ gap, head: l.replace(/:\s*$/, '') });
+      gap = false;
+    });
+    return out;
+  }
+  let lineMode = false;
+  const itemHTML = it => it.head
+    ? `<div class="cr h"><div class="hd">${esc(it.head)}</div></div>`
+    : lineMode ? `<div class="cr"><div class="role"><i></i><span>${esc(it.role)}</span></div><div class="nm">${it.names.map(esc).join('<i class="dt"></i>')}</div></div>`
+    : `<div class="cr"><div class="role"><i></i><span>${esc(it.role)}</span></div>${it.names.map(n => `<div class="nm">${esc(n)}</div>`).join('')}</div>`;
+  const seqHTML = items => items.map((it, i) => (it.gap && i ? '<i class="spc"></i>' : '') + itemHTML(it)).join('');
+
+  /* ---------- movimiento ---------- */
+  let cfg = null, rk = '', started = false, lastKey = '', pxKey = '';
+  let t = 0, running = false, looping = true, horiz = true, dist = 0, span = 0, GAPL = 700, last = 0;
+
+  function place() {
+    const d = stage.dataset.dir; let o;
+    if (d === 'rl') o = 1920 - t;
+    else if (d === 'lr') o = t - (looping ? 2 * span + GAPL : span);
+    else o = 1080 - t;
+    track.style.transform = horiz ? `translate3d(${o}px,0,0)` : `translate3d(0,${o}px,0)`;
+  }
+
+  function buildPx(c) {
+    if (off(c.px)) { pxl.innerHTML = ''; return; }
+    const sel = c.pxColor;
+    const T = sel === 'custom' ? [hex(c.pxCustom) || PXT.rosa[0], '#FFFFFF', '#E4E1DC'] : (PXT[sel] || PXT[LEG[sel]] || PXT.rosa);
+    const cell = 120 * Math.min(1.5, Math.max(.5, num(c.pxTam, 1)));
+    const corner = ['arriba-der', 'arriba-izq', 'abajo-der', 'abajo-izq'].includes(c.pxPos) ? c.pxPos : 'arriba-der';
+    const R = corner.endsWith('der'), B = corner.startsWith('abajo');
+    pxl.innerHTML = PXC.map(([dx, dy, t], i) => {
+      const l = R ? 1920 - 24 - (dx + 1) * cell : 24 + dx * cell, tp = B ? 1080 - 54 - (dy + 1) * cell : 54 + dy * cell;
+      return `<i class="${t > 1 ? 'pl' : ''}" style="left:${l}px;top:${tp}px;width:${cell}px;height:${cell}px;background:${T[t - 1]};animation-delay:${(dx + dy) * 70}ms${t > 1 ? ',' + (2500 + i * 450) + 'ms' : ''}"></i>`;
+    }).join('');
+  }
+
+  function build(restart) {
+    const c = cfg;
+    const dir = ['rl', 'lr', 'up'].includes(c.dir) ? c.dir : 'rl';
+    stage.dataset.dir = dir; horiz = dir !== 'up';
+    lineMode = horiz && !off(c.linea); stage.dataset.line = lineMode ? '1' : '0';
+    stage.style.setProperty('--k', Math.min(2.5, Math.max(.3, num(c.tam, 1))));
+    // Fondo (transparente o color), colores de roles y nombres, sombra, mayúsculas, separación, grilla y pixelado
+    const bgSel = c.bg || 'none';
+    const bgCol = bgSel === 'none' ? null : bgSel === 'custom' ? (hex(c.bgCustom) || ROLE.rosa) : (ROLE[bgSel] || ROLE[LEG[bgSel]] || null);
+    const dark = bgCol ? lum(bgCol) < .5 : true;
+    const auto = dark ? '#FFFFFF' : '#09090B';
+    bgc.style.background = bgCol || 'transparent';
+    let role = c.tema === 'custom' ? (hex(c.roleCustom) || ROLE.rosa) : c.tema === 'auto' ? (bgCol ? auto : ROLE.rosa) : (ROLE[c.tema] || ROLE[LEG[c.tema]] || ROLE.rosa);
+    if (bgCol && role.toLowerCase() === bgCol.toLowerCase()) role = auto;   // que no se pierda el rol sobre el mismo color
+    let nm = c.nameColor === 'custom' ? hex(c.nameCustom) : c.nameColor === 'negro' ? '#09090B' : c.nameColor === 'blanco' ? '#FFFFFF' : (ROLE[c.nameColor] || null);
+    if (!nm) nm = bgCol ? auto : '#FFFFFF';
+    stage.style.setProperty('--role', role);
+    stage.style.setProperty('--nm', nm);
+    stage.style.setProperty('--sh', off(c.sombra) ? 'none' : (bgCol ? '0 1px 2px rgba(0,0,0,.18)' : '0 2px 3px rgba(0,0,0,.9),0 5px 24px rgba(0,0,0,.7)'));
+    stage.style.setProperty('--up', off(c.mayus) ? 'none' : 'uppercase');
+    stage.style.setProperty('--rk', Math.min(4, Math.max(.5, num(c.rolTam, 1.5))));
+    stage.style.setProperty('--gp', Math.min(2, Math.max(.5, num(c.sep, 1))));
+    gridc.style.display = (bgCol && !off(c.grilla)) ? 'block' : 'none';
+    gridc.style.setProperty('--gl', dark ? 'rgba(255,255,255,.07)' : 'rgba(9,9,11,.07)');
+    const pxk = JSON.stringify([c.px, c.pxColor, c.pxCustom, c.pxPos, c.pxTam]);
+    if (restart || pxk !== pxKey) { pxKey = pxk; buildPx(c); }
+    veil.style.opacity = Math.min(.85, Math.max(0, num(c.veil, 0)));
+    looping = isLoop(c);
+    const items = parse(c.texto);
+    if (!items.length) { track.innerHTML = ''; running = false; span = 0; return; }
+    const html = seqHTML(items);
+    GAPL = horiz ? 700 : 520;
+    track.innerHTML = looping
+      ? `<div class="seq">${html}</div><i class="lgap"></i><div class="seq">${html}</div>`
+      : `<div class="seq">${html}</div>`;
+    const lg = track.querySelector('.lgap');
+    if (lg) { if (horiz) lg.style.width = GAPL + 'px'; else lg.style.height = GAPL + 'px'; }
+    const seq = track.firstElementChild;
+    span = horiz ? seq.offsetWidth : seq.offsetHeight;
+    if (horiz) {
+      const h = track.offsetHeight, pos = c.pos;
+      track.style.top = (pos === 'arriba' ? 110 : pos === 'abajo' ? 1080 - 110 - h : (1080 - h) / 2) + num(c.posAjuste, 0) + 'px';
+    } else track.style.top = '0px';
+    dist = looping ? span + GAPL : (horiz ? 1920 : 1080) + span;
+    if (restart || (looping && !running)) { t = 0; running = true; track.style.visibility = 'visible'; }
+    else t = Math.min(t, dist);
+    place();
+  }
+
+  function frame(now) {
+    const dt = last ? Math.min((now - last) / 1000, .1) : 0; last = now;
+    if (started && running && dist > 0 && cfg) {
+      t += Math.min(600, Math.max(10, num(cfg.vel, 90))) * dt;
+      if (t >= dist) {
+        if (looping) t -= dist;
+        else { t = dist; running = false; track.style.visibility = 'hidden'; }
+      }
+      place();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  /* ---------- estado ---------- */
+  const pick = s => Object.assign({}, D, (s && s.creditos) || {});
+  function onState(s) {
+    if (!s || typeof s !== 'object') return;
+    const p = pick(s), r = String((s.replay && s.replay.creditos) || '');
+    const key = JSON.stringify(p) + '|' + r;
+    if (key === lastKey) return;          // sin cambios: no se toca nada
+    lastKey = key;
+    const old = cfg; cfg = p;
+    const restart = !old || r !== rk || p.dir !== old.dir || p.linea !== old.linea;
+    rk = r;
+    if (started) build(restart);
+  }
+  addEventListener('message', e => {
+    if (!e.data) return;
+    if (e.data.escenas) onState(e.data.escenas);
+    if (e.data.bg && isPreview) { const c = document.body.classList; c.remove('bg-dark', 'bg-light', 'bg-check'); c.add('bg-' + e.data.bg); }
+  });
+
+  /* Panel en el mismo navegador: BroadcastChannel + localStorage. Fuente suelta: red (Apps Script, canal "escenas"). */
+  try { onState(JSON.parse(localStorage.getItem(SKEY))); } catch {}
+  try { const bc = new BroadcastChannel('lametro-escenas'); bc.onmessage = e => e.data && e.data.escenas && onState(e.data.escenas); } catch {}
+  addEventListener('storage', e => { if (e.key === SKEY && e.newValue) try { onState(JSON.parse(e.newValue)); } catch {} });
+  const API = P.get('api') || DEFAULT_API_URL || (() => { try { return localStorage.getItem(AKEY) || ''; } catch { return ''; } })();
+  const useApi = !!API && !isPreview;
+  let remoteVersion = null, delay = POLL_MS;
+  async function pollOnce() {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const u = API + (API.includes('?') ? '&' : '?') + `t=${Date.now()}&canal=escenas&src=escena&escena=creditos`;
+      const j = await (await fetch(u, { cache: 'no-store', redirect: 'follow', signal: ctl.signal })).json();
+      if (j && j.ok && j.state && j.versionId !== remoteVersion) { remoteVersion = j.versionId; onState(j.state); }
+      delay = POLL_MS;
+    } catch { delay = Math.min(delay * 2, 15000); }
+    finally { clearTimeout(to); }
+  }
+  async function pollLoop() { await pollOnce(); setTimeout(pollLoop, delay); }
+
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(async () => {
+    if (useApi) await Promise.race([pollOnce(), new Promise(r => setTimeout(r, 3000))]);
+    if (useApi) setTimeout(pollLoop, delay);
+    started = true; if (!cfg) cfg = pick(null); build(true);
+  });
+})();
+<\/script>
+</body>
+</html>
+</script>
 <script>
 (function () {
   var V = window.__VISTA, get = function (id) { return document.getElementById(id).textContent.replace(/<\\\/script/g, '</script'); };
   if (V) {
     // Vista de OBS: se reemplaza todo el documento por el zócalo / la escena (los scripts del panel nunca corren).
     document.addEventListener('DOMContentLoaded', function () {
-      var html = get(V === 'zocalo' ? 'tpl-zocalo' : 'tpl-escena')
+      var html = get(V === 'zocalo' ? 'tpl-zocalo' : V === 'creditos' ? 'tpl-creditos' : 'tpl-escena')
         .replace(/const DEFAULT_API_URL = '[^']*';/, 'const DEFAULT_API_URL = ' + JSON.stringify(window.LAMETRO_API_URL) + ';')
         .split('__ESC__').join(V)
         .split('__TITLE__').join(V === 'inicio' ? 'Ya comenzamos' : 'Gracias por acompañarnos');
