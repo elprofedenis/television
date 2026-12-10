@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
+<script>window.__errs=[];addEventListener('error',function(e){__errs.push((e.message||'error')+' @'+(e.lineno||'?'))});addEventListener('unhandledrejection',function(e){__errs.push('rej: '+(e.reason&&e.reason.message||e.reason))});</script>
 <title>Zócalo · Somos Indu 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1360,6 +1361,7 @@
       // canal=todo: zócalo + placas en una sola consulta (Apps Script nuevo). Con el script viejo se piden por separado.
       const u = q + `t=${Date.now()}&src=obs&id=${ID}&shown=${sal ? 1 : 0}&sal=${sal}` + (legacy ? '' : '&canal=todo');
       const j = await (await fetch(u, { cache: 'no-store', redirect: 'follow', signal: ctl.signal })).json();
+      window.__poll = { t: Date.now(), ok: !!(j && j.ok), keys: j ? Object.keys(j).join(',') : '', err: (j && j.error) || '' };
       if (j && j.ok && j.todo) {
         applyZ(j.todo.zocalos);
         applyE(j.todo.escenas);
@@ -1373,11 +1375,13 @@
       }
       pollDelay = POLL_MS;
     } catch (e) {
-      pollDelay = Math.min(pollDelay * 2, 10000);   // sin red: reintenta más espaciado y mantiene lo último en pantalla
+      pollDelay = Math.min(pollDelay * 2, 10000);
+      window.__poll = { t: Date.now(), ok: false, err: String(e && e.message || e) };   // sin red: reintenta más espaciado y mantiene lo último en pantalla
     } finally { clearTimeout(to); }
   }
   async function pollLoop() { await pollOnce(); setTimeout(pollLoop, pollDelay); }
 
+  window.__dbg = () => ({ started, shown, vis: S.visible, at: S.at, sal: salida(), api: API, ver: remoteVersion, delay: pollDelay, placa: placa && placa.esc, E: E ? Object.keys(E).join(',') : null, fixed, useApi });
   stage.dataset.modo = S.modo;
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(async () => {
     // Con red: espera el primer estado de la nube (máx. 4 s) para no mostrar uno viejo guardado en este navegador.
@@ -1415,6 +1419,29 @@
   }
   setTimeout(check, 5000);
   setInterval(check, EVERY);
+})();
+</script>
+<script>
+/* Diagnóstico: agregar &debug=1 a la URL para ver el estado interno en pantalla. */
+(() => {
+  if (!/[?&]debug=1/.test(location.search)) return;
+  const el = document.createElement('pre');
+  el.style.cssText = 'position:fixed;left:10px;top:10px;z-index:99999;margin:0;padding:12px 16px;background:rgba(0,0,0,.85);color:#7CFC00;font:20px/1.35 monospace;white-space:pre-wrap;max-width:1500px;pointer-events:none';
+  document.body.appendChild(el);
+  const ago = t => t ? Math.round((Date.now() - t) / 1000) + 's' : '-';
+  setInterval(() => {
+    let d = {}; try { d = window.__dbg ? window.__dbg() : { sinDbg: 1 }; } catch (e) { d = { dbgErr: String(e) }; }
+    const p = window.__poll || {};
+    el.textContent =
+      'UA: ' + (navigator.userAgent.match(/(Chrome|CEF|OBS)[^ ]*/g) || []).join(' ') + '\n' +
+      'API: ' + String(d.api || '(vacia)').slice(0, 60) + '\n' +
+      'useApi=' + d.useApi + ' fixed=' + d.fixed + ' started=' + d.started + ' shown=' + d.shown + '\n' +
+      'state.visible=' + d.vis + ' at=' + d.at + ' salida=' + d.sal + ' placa=' + d.placa + '\n' +
+      'nube: ok=' + p.ok + ' hace=' + ago(p.t) + ' ver=' + d.ver + ' delay=' + d.delay + '\n' +
+      'resp keys: ' + (p.keys || '-') + '  err: ' + (p.err || '-') + '\n' +
+      'localStorage escenas: ' + d.E + '\n' +
+      'errores JS: ' + ((window.__errs || []).slice(-4).join(' | ') || 'ninguno');
+  }, 500);
 })();
 </script>
 </body>
