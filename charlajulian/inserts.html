@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Inserts · La Metro</title>
+<style>
+  /* Fuente de OBS (1920×1080). Oculto = 100 % transparente. Lee el estado desde Firebase (lo escribe controlinserts.html); las fotos están en imgbb. */
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+  #st{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;visibility:hidden;overflow:hidden}
+  #st[data-t=rosa]{--bg:#FFACC0;--ln:rgba(9,9,11,.07);--p1:rgba(255,255,255,.34);--p2:#E4E1DC}
+  #st[data-t=rosa-claro]{--bg:#FFD3DF;--ln:rgba(9,9,11,.06);--p1:rgba(255,172,192,.55);--p2:#fff}
+  #st[data-t=rosa-intenso]{--bg:#FF8FB0;--ln:rgba(9,9,11,.08);--p1:rgba(255,255,255,.3);--p2:#FFD3DF}
+  #st[data-t=gris]{--bg:#E4E1DC;--ln:rgba(9,9,11,.06);--p1:#FFACC0;--p2:#fff}
+  #st[data-t=gris-claro]{--bg:#F1EFEB;--ln:rgba(9,9,11,.06);--p1:#E4E1DC;--p2:#FFACC0}
+  #st[data-t=gris-medio]{--bg:#C9C5BE;--ln:rgba(9,9,11,.08);--p1:rgba(255,255,255,.3);--p2:#E4E1DC}
+  #st[data-t=blanco]{--bg:#fff;--ln:rgba(9,9,11,.06);--p1:#FFACC0;--p2:#E4E1DC}
+  #st[data-t=blanco-gris]{--bg:#fff;--ln:rgba(9,9,11,.06);--p1:#E4E1DC;--p2:#FFACC0}
+  #v{position:absolute;inset:0;overflow:hidden;background:var(--bg)}
+  .g{position:absolute;left:-120px;top:-120px;width:2160px;height:1320px;background-image:linear-gradient(var(--ln) 1px,transparent 1px),linear-gradient(90deg,var(--ln) 1px,transparent 1px);background-size:120px 120px;background-position:96px 54px;animation:d 32s linear infinite}
+  @keyframes d{to{transform:translate(120px,120px)}}
+  .sc{position:absolute;left:0;right:0;top:0;height:1px;background:rgba(9,9,11,.2);animation:s 16s linear infinite}
+  @keyframes s{from{transform:translateY(-20px)}to{transform:translateY(1100px)}}
+  #px i{position:absolute;width:120px;height:120px;background:var(--p1);animation:pi 1s cubic-bezier(.16,1,.3,1) both}
+  #px i.b{background:var(--p2)}
+  @keyframes pi{from{opacity:0;transform:scale(.2)}}
+  .s{position:absolute;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(9,9,11,.1),0 16px 48px rgba(9,9,11,.22)}
+  .s img{display:block;width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div id="st" data-t="rosa"><div id="v"><i class="g"></i><i class="sc"></i><div id="px"></div><div id="ph"></div></div></div>
+<script>
+(() => {
+  const $ = i => document.getElementById(i);
+  const DB = 'https://riopinto-dom-default-rtdb.firebaseio.com/inserts_estado';
+  const st = $('st'), v = $('v'), ph = $('ph');
+  const OUT = 'cubic-bezier(.16,1,.3,1)', IN = 'cubic-bezier(.7,0,.84,0)', SLIDE = 'cubic-bezier(.65,0,.35,1)';
+  const RISE = 360;   // px que sube la placa mientras entra / sale
+  const TEMAS = ['rosa', 'rosa-claro', 'rosa-intenso', 'gris', 'gris-claro', 'gris-medio', 'blanco', 'blanco-gris'];
+  const CELLS = [[14,0,0],[13,1,0],[14,1,1],[12,2,0],[13,2,0],[14,2,0],[12,3,1],[13,3,0],[14,3,0],[14,4,0]];
+
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    st.style.transform = `scale(${s})`;
+    st.style.left = (innerWidth - 1920 * s) / 2 + 'px';
+    st.style.top = (innerHeight - 1080 * s) / 2 + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  const cache = new Map();
+  const load = u => cache.get(u) || (cache.set(u, new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { cache.delete(u); r(null); }; i.src = u; })), cache.get(u));
+
+  let S = { visible: false, items: [], idx: 0, auto: false, secs: 5, tema: 'rosa', ajuste: 'contain' };
+  let shown = false, curId = null, busy = Promise.resolve(), timer = null;
+
+  function place(s) {
+    const B = { x: 25, y: 25, w: 1870, h: 1030 };   // zona de foto: margen de 25 px por los 4 lados, centrada
+    let w = B.w, h = B.h;
+    if (S.ajuste !== 'cover') { const k = Math.min(B.w / s._w, B.h / s._h); w = Math.round(s._w * k); h = Math.round(s._h * k); }
+    Object.assign(s.style, { left: B.x + (B.w - w) / 2 + 'px', top: B.y + (B.h - h) / 2 + 'px', width: w + 'px', height: h + 'px' });
+  }
+  async function show(it, fade, dir = 1) {
+    const img = await load(it.u);
+    if (!img) return;
+    const s = document.createElement('div'); s.className = 's'; s._w = img.naturalWidth; s._h = img.naturalHeight; place(s);
+    const im = new Image(); im.src = img.src; s.appendChild(im);
+    try { await im.decode(); } catch {}
+    const olds = [...ph.children];
+    ph.appendChild(s); curId = it.id;
+    if (fade) {
+      // disolución cruzada en simultáneo: la que sale se desliza a un costado y la que entra llega desde el otro
+      const o = { duration: 1000, easing: SLIDE, fill: 'both' }, D = 100;
+      const anims = [s.animate([{ opacity: 0, transform: `translateX(${olds.length ? dir * D : 0}px)` }, { opacity: 1, transform: 'translateX(0)' }], o)];
+      olds.forEach(c => anims.push(c.animate([{ opacity: 1, transform: 'translateX(0)' }, { opacity: 0, transform: `translateX(${-dir * D}px)` }], o)));
+      try { await Promise.all(anims.map(x => x.finished)); } catch {}
+    }
+    olds.forEach(c => c.remove());
+  }
+  function setVisible(on) {
+    if (on === shown) return;
+    shown = on;
+    if (on) {
+      $('px').innerHTML = CELLS.map(([c, r, t], i) => `<i class="${t ? 'b' : ''}" style="left:${96 + c * 120}px;top:${54 + r * 120}px;animation-delay:${((14 - c) + r) * 70}ms"></i>`).join('');
+      st.style.visibility = 'visible';
+      v.animate([{ clipPath: 'inset(100% 0 0 0)', transform: `translateY(${RISE}px)` }, { clipPath: 'inset(0 0 0 0)', transform: 'translateY(0)' }], { duration: 1000, easing: OUT, fill: 'both' });
+    } else {
+      v.animate([{ clipPath: 'inset(0 0 0 0)', transform: 'translateY(0)' }, { clipPath: 'inset(0 0 100% 0)', transform: `translateY(${-RISE}px)` }], { duration: 800, easing: IN, fill: 'both' })
+        .finished.then(() => { if (!shown) st.style.visibility = 'hidden'; }).catch(() => {});
+    }
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!S.auto || !S.visible || S.items.length < 2) return;
+    timer = setTimeout(() => {
+      schedule();
+      busy = busy.then(async () => { if (!S.auto || !S.visible) return; S.idx = (S.idx + 1) % S.items.length; await show(S.items[S.idx], true); });
+    }, S.secs * 1000);
+  }
+  async function apply(d) {
+    d = d || {};
+    const items = (Array.isArray(d.items) ? d.items : []).filter(x => x && x.u && x.id), n = items.length, old = S;
+    S = { visible: !!d.visible, items, idx: n ? Math.min(Math.max(parseInt(d.idx) || 0, 0), n - 1) : 0, auto: !!d.auto,
+      secs: Math.min(300, Math.max(1, parseFloat(d.secs) || 5)), tema: TEMAS.includes(d.tema) ? d.tema : 'rosa', ajuste: d.ajuste === 'cover' ? 'cover' : 'contain' };
+    let dir = 1;
+    if (old.items.length === n && n > 1) dir = ((S.idx - old.idx + n) % n) <= n / 2 ? 1 : -1;
+    st.dataset.t = S.tema;
+    items.forEach(i => load(i.u));
+    if (old.ajuste !== S.ajuste && ph.lastElementChild) place(ph.lastElementChild);
+    schedule();
+    if (!n) { ph.innerHTML = ''; curId = null; }
+    else if (items[S.idx].id !== curId) await show(items[S.idx], shown && S.visible, dir);
+    setVisible(S.visible);
+  }
+
+  async function get(p) {
+    const r = await fetch(DB + p + '.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }
+  let last = null, delay = 1200;
+  async function poll() {
+    try {
+      const rev = await get('/rev');
+      if (rev !== null && rev !== last) { const b = await get(''); last = b.rev; busy = busy.then(() => apply(b.data)).catch(console.error); }
+      delay = 1200;
+    } catch { delay = Math.min(delay * 2, 10000); }   // sin red: se queda lo último que había
+    setTimeout(poll, delay);
+  }
+  poll();
+})();
+</script>
+</body>
+</html>
