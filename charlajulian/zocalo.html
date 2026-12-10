@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
 <title>Zócalo · Somos Indu 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1312,6 +1314,7 @@
   const ID = Math.random().toString(36).slice(2, 8);
   // Qué hay en pantalla ahora: 'zocalos' | 'inicio' | 'fin' | ''
   const salActual = () => placa ? placa.esc : (shown ? 'zocalos' : '');
+  window.__onAir = () => !!salActual();
   function beat() {
     if (isPreview || fixed) return;
     const sal = salActual();
@@ -1384,6 +1387,34 @@
       if (useApi) setTimeout(pollLoop, pollDelay);
     }, 150);
   });
+})();
+</script>
+<script>
+/* Auto-actualización: cada 60 s pide el archivo sin caché y, si cambió en GitHub, se recarga solo.
+   No recarga mientras haya algo al aire (zócalo, inicio, fin o créditos): espera a que quede libre. */
+(() => {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const P = new URLSearchParams(location.search);
+  if (P.has('preview')) return;
+  const EVERY = 60000;
+  let base = null;
+  const hash = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '-' + t.length; };
+  async function check() {
+    try {
+      const r = await fetch(location.origin + location.pathname + '?_nc=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) return;
+      const txt = await r.text();
+      if (txt.indexOf('<title>Zócalo') < 0) return;           // respuesta rara (error, login, etc.): se ignora
+      const h = hash(txt);
+      if (base === null) { base = h; return; }
+      if (h === base) return;
+      if (window.__onAir && window.__onAir()) return;          // hay algo al aire: se intenta de nuevo en 60 s
+      P.set('_v', h);
+      location.replace(location.pathname + '?' + P.toString());
+    } catch (e) {}
+  }
+  setTimeout(check, 5000);
+  setInterval(check, EVERY);
 })();
 </script>
 </body>
